@@ -1,0 +1,6 @@
+{
+  "name": "Dora’s Art Gallery",
+  "description": "Original pastel paintings, charcoal portraits, art exhibitions, and custom artwork by Tóth Enikő Dóra in Hódmezővásárhely.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

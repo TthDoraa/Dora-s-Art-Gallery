@@ -1,0 +1,1154 @@
+<!DOCTYPE html>
+<html lang="hu">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Dora’s Art Gallery</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400&family=Inter:wght@400;500&display=swap" rel="stylesheet" />
+
+  <style>
+    :root {
+      --bg: #FAF7F2;
+      --beige: #EFE8DC;
+      --white: #FFFFFF;
+      --black: #1B1A19;
+      --muted: #665E57;
+      --bordeaux: #8B2628;
+      --gold: #B69148;
+      --rule: rgba(27, 26, 25, 0.14);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      background: var(--bg);
+      color: var(--black);
+      line-height: 1.65;
+      font-size: 15px;
+    }
+
+    h1, h2, h3 {
+      font-family: 'Cormorant Garamond', Georgia, serif;
+      font-weight: 500;
+      line-height: 1.12;
+      letter-spacing: -0.01em;
+    }
+
+    img { display: block; max-width: 100%; }
+    a { color: inherit; text-decoration: none; }
+    button { font-family: inherit; cursor: pointer; border: none; background: none; color: inherit; }
+
+    .wrap { max-width: 1180px; margin: 0 auto; padding: 0 32px; position: relative; z-index: 6; }
+    .band { padding: 84px 0; border-bottom: 1px solid var(--rule); }
+    .band-white { background: var(--white); }
+
+    /* Bordó ecsetvonás minta a két szélen */
+    .edge-brush {
+      position: fixed;
+      top: 92px;
+      bottom: 0;
+      width: clamp(44px, 7.4vw, 138px);
+      pointer-events: none;
+      z-index: 5;
+      overflow: hidden;
+    }
+    .edge-brush-left { left: 0; }
+    .edge-brush-right { right: 0; }
+    .edge-brush svg { width: 100%; height: 100%; display: block; }
+
+    /* Gombok és linkek */
+    .btn {
+      display: inline-block;
+      padding: 12px 24px;
+      font-size: 13px;
+      font-weight: 500;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      border: 1px solid var(--bordeaux);
+      transition: background-color 0.15s, color 0.15s, border-color 0.15s;
+    }
+    .btn-fill { background: var(--bordeaux); color: var(--white); }
+    .btn-fill:hover { background: #6B1B1D; border-color: #6B1B1D; }
+    .btn-line { background: transparent; color: var(--black); border-color: var(--black); }
+    .btn-line:hover { background: var(--black); color: var(--white); }
+
+    .inline-link {
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--bordeaux);
+      border-bottom: 1px solid var(--bordeaux);
+      padding-bottom: 2px;
+    }
+    .inline-link:hover { color: var(--black); border-bottom-color: var(--black); }
+
+    /* Fejléc: Baloldalt Menü | Középen Logó | Jobboldalt HU/EN */
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      background: var(--white);
+      border-bottom: 1px solid var(--rule);
+    }
+    .header-inner {
+      display: grid;
+      grid-template-columns: 1fr auto 1fr;
+      align-items: center;
+      height: 92px;
+      gap: 16px;
+    }
+    .header-left { display: flex; align-items: center; justify-content: flex-start; }
+    .menu-open-btn {
+      display: inline-flex; align-items: center; gap: 10px;
+      font-size: 13px; font-weight: 500; letter-spacing: 0.08em; text-transform: uppercase;
+      color: var(--black); padding: 8px 4px;
+    }
+    .menu-open-btn:hover { color: var(--bordeaux); }
+    .menu-lines { display: flex; flex-direction: column; gap: 5px; width: 22px; }
+    .menu-lines span { display: block; height: 1.5px; width: 100%; background: currentColor; }
+
+    .header-center { display: flex; justify-content: center; }
+    .logo-svg { height: 76px; width: auto; display: block; }
+
+    .header-right { display: flex; align-items: center; justify-content: flex-end; gap: 18px; }
+    .lang-switch { display: inline-flex; gap: 8px; font-size: 13px; align-items: center; }
+    .lang-btn { color: var(--muted); padding: 2px 4px; border-bottom: 1px solid transparent; }
+    .lang-btn.active { color: var(--bordeaux); font-weight: 500; border-bottom-color: var(--bordeaux); }
+
+    /* Oldalról kinyíló menüfül */
+    .drawer-backdrop {
+      position: fixed; inset: 0; z-index: 190;
+      background: rgba(27, 26, 25, 0.42);
+      opacity: 0; visibility: hidden; transition: opacity 0.25s ease;
+    }
+    .drawer-backdrop.open { opacity: 1; visibility: visible; }
+
+    .side-drawer {
+      position: fixed; top: 0; left: 0; width: 320px; max-width: 86vw; height: 100vh; z-index: 200;
+      background: var(--white); border-right: 1px solid var(--rule); padding: 28px 32px;
+      display: flex; flex-direction: column; justify-content: space-between;
+      transform: translateX(-100%); transition: transform 0.25s ease;
+    }
+    .side-drawer.open { transform: translateX(0); }
+
+    .drawer-head {
+      display: flex; align-items: center; justify-content: space-between;
+      padding-bottom: 18px; border-bottom: 1px solid var(--rule);
+    }
+    .drawer-brand { font-family: 'Cormorant Garamond', Georgia, serif; font-size: 21px; color: var(--bordeaux); }
+    .drawer-close { font-size: 26px; line-height: 1; padding: 4px 8px; color: var(--muted); }
+    .drawer-close:hover { color: var(--black); }
+
+    .drawer-menu { list-style: none; display: flex; flex-direction: column; gap: 16px; margin: 28px 0; }
+    .drawer-link {
+      display: inline-block; font-family: 'Cormorant Garamond', Georgia, serif; font-size: 28px;
+      color: var(--black); padding-left: 12px; border-left: 2px solid transparent;
+    }
+    .drawer-link:hover, .drawer-link.active { color: var(--bordeaux); border-left-color: var(--bordeaux); }
+
+    .drawer-foot {
+      padding-top: 20px; border-top: 1px solid var(--rule);
+      font-size: 13px; color: var(--muted); display: grid; gap: 12px;
+    }
+
+    /* Oldalak */
+    .page { display: none; }
+    .page.active { display: block; }
+
+    /* 1. KEZDŐLAP */
+    .opening { padding: 68px 0 88px; border-bottom: 1px solid var(--rule); }
+    .opening-grid { display: grid; grid-template-columns: 0.92fr 1.08fr; gap: 64px; align-items: start; }
+    .opening-text { padding-top: 28px; }
+    .note-line { font-size: 12px; letter-spacing: 0.14em; text-transform: uppercase; color: var(--bordeaux); margin-bottom: 18px; }
+    .opening h1 { font-size: clamp(40px, 5vw, 60px); margin-bottom: 22px; }
+    .opening h1 em { font-style: italic; color: var(--bordeaux); }
+    .opening p { color: var(--muted); max-width: 440px; margin-bottom: 32px; font-size: 15.5px; }
+    .opening-actions { display: flex; flex-wrap: wrap; gap: 14px; }
+
+    .hero-composition { display: grid; grid-template-columns: 1.15fr 0.85fr; gap: 24px; align-items: start; }
+    .comp-main { background: var(--white); padding: 16px; border: 1px solid var(--rule); }
+    .comp-main img { width: 100%; aspect-ratio: 4 / 5; object-fit: contain; background: var(--bg); }
+    .comp-side { margin-top: 76px; background: var(--beige); padding: 14px; border: 1px solid rgba(182, 145, 72, 0.45); }
+    .comp-side img { width: 100%; aspect-ratio: 3 / 4; object-fit: contain; background: var(--white); }
+    .comp-cap { margin-top: 10px; font-size: 12.5px; color: var(--muted); display: flex; justify-content: space-between; gap: 8px; }
+
+    /* Személyes művészi vízió blokk — IDÉZET BORDÓ FESTÉKPACÁBAN */
+    .vision-grid {
+      display: grid;
+      grid-template-columns: 0.48fr 0.52fr;
+      gap: 56px;
+      align-items: center;
+    }
+    .vision-aside {
+      position: relative;
+      padding: 46px 44px 48px;
+      color: var(--bg);
+    }
+    .blotch-bg {
+      position: absolute;
+      inset: -14px -18px;
+      width: calc(100% + 36px);
+      height: calc(100% + 28px);
+      z-index: 0;
+      pointer-events: none;
+    }
+    .vision-quote-inner {
+      position: relative;
+      z-index: 1;
+    }
+    .vision-aside p {
+      font-family: 'Cormorant Garamond', Georgia, serif;
+      font-size: 21px;
+      line-height: 1.42;
+      font-style: italic;
+      color: #FAF7F2;
+    }
+    .vision-aside span {
+      display: block;
+      font-family: 'Inter', sans-serif;
+      font-style: normal;
+      font-size: 11px;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: #E7CE99;
+      margin-top: 16px;
+    }
+    .vision-body p {
+      color: var(--muted);
+      margin-bottom: 16px;
+      font-size: 15.5px;
+      max-width: 560px;
+    }
+
+    /* Kezdőlapi válogatás */
+    .sec-head { display: flex; justify-content: space-between; align-items: baseline; gap: 16px; margin-bottom: 42px; flex-wrap: wrap; }
+    .sec-head h2 { font-size: clamp(30px, 3.4vw, 42px); }
+
+    .featured-lead {
+      display: grid; grid-template-columns: 1.2fr 0.8fr; gap: 48px; align-items: center;
+      padding-bottom: 56px; margin-bottom: 56px; border-bottom: 1px solid var(--rule);
+    }
+    .featured-lead-img { background: var(--beige); padding: 22px; cursor: pointer; }
+    .featured-lead-img img { width: 100%; max-height: 440px; object-fit: contain; }
+    .featured-lead-meta h3 { font-size: 34px; margin: 8px 0 12px; }
+    .featured-lead-meta p { color: var(--muted); margin-bottom: 20px; max-width: 380px; }
+
+    .featured-pair { display: grid; grid-template-columns: 1fr 1fr; gap: 56px; align-items: start; }
+    .featured-pair .art-item:nth-child(2) { margin-top: 48px; }
+
+    /* Galéria */
+    .filters { display: flex; flex-wrap: wrap; gap: 22px; margin-bottom: 38px; padding-bottom: 14px; border-bottom: 1px solid var(--rule); }
+    .filter-btn { font-size: 13px; color: var(--muted); padding-bottom: 4px; border-bottom: 1px solid transparent; }
+    .filter-btn:hover { color: var(--black); }
+    .filter-btn.active { color: var(--bordeaux); font-weight: 500; border-bottom-color: var(--bordeaux); }
+
+    .art-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 48px 30px; align-items: start; }
+    .art-item { display: flex; flex-direction: column; }
+    .art-item.wide { grid-column: span 2; }
+    .art-frame {
+      position: relative; aspect-ratio: 4 / 5; background: var(--beige);
+      padding: 18px; cursor: pointer; display: flex; align-items: center; justify-content: center;
+      margin-bottom: 14px; border: 1px solid transparent;
+    }
+    .art-item.wide .art-frame { aspect-ratio: 16 / 10; }
+    .art-frame:hover { border-color: var(--gold); }
+    .art-frame img { width: 100%; height: 100%; object-fit: contain; }
+    .pick-btn { position: absolute; bottom: 12px; background: var(--bordeaux); color: var(--white); padding: 6px 12px; font-size: 12px; display: none; }
+    .pick-btn.visible { display: block; }
+
+    .art-title { font-family: 'Cormorant Garamond', serif; font-size: 24px; margin-bottom: 3px; }
+    .art-meta { font-size: 13px; color: var(--muted); margin-bottom: 10px; }
+    .art-foot { margin-top: auto; display: flex; justify-content: space-between; align-items: baseline; gap: 10px; font-size: 13px; color: var(--muted); }
+
+    /* 3 Szolgáltatás */
+    .ledger { border-top: 1px solid var(--rule); }
+    .ledger-row { display: grid; grid-template-columns: 64px 1.05fr 1.65fr auto; gap: 28px; padding: 30px 0; border-bottom: 1px solid var(--rule); align-items: start; }
+    .ledger-num { font-family: 'Cormorant Garamond', serif; font-size: 22px; color: var(--bordeaux); }
+    .ledger-title { font-family: 'Cormorant Garamond', serif; font-size: 27px; margin-bottom: 6px; }
+    .ledger-price { font-size: 13px; color: var(--bordeaux); font-weight: 500; }
+    .ledger-desc { color: var(--muted); font-size: 14.5px; }
+
+    /* Aloldal fejléc */
+    .page-intro { padding: 56px 0 46px; border-bottom: 1px solid var(--rule); background: var(--beige); }
+    .page-intro h1 { font-size: clamp(36px, 4.4vw, 50px); margin-bottom: 10px; }
+    .page-intro p { color: var(--muted); max-width: 620px; }
+
+    /* Rólunk */
+    .about-layout { display: grid; grid-template-columns: 1.05fr 0.95fr; gap: 56px; align-items: start; }
+    .about-copy p { color: var(--muted); margin-bottom: 16px; max-width: 540px; }
+    .facts { margin-top: 28px; border-top: 1px solid var(--rule); }
+    .fact-row { display: flex; justify-content: space-between; gap: 16px; padding: 11px 0; border-bottom: 1px solid var(--rule); font-size: 14px; }
+    .fact-row span:first-child { color: var(--muted); }
+
+    /* Kiállítások */
+    .ex-row { display: grid; grid-template-columns: 240px 1fr auto; gap: 32px; padding: 34px 0; border-bottom: 1px solid var(--rule); align-items: start; }
+    .ex-row:first-child { border-top: 1px solid var(--rule); }
+    .ex-status { font-size: 12px; text-transform: uppercase; letter-spacing: 0.08em; color: var(--bordeaux); font-weight: 500; }
+    .ex-row h3 { font-size: 29px; margin-bottom: 8px; }
+    .ex-row p { color: var(--muted); max-width: 560px; }
+
+    /* Kapcsolat */
+    .contact-layout { display: grid; grid-template-columns: 0.85fr 1.15fr; gap: 56px; align-items: start; }
+    .contact-directory { border-top: 1px solid var(--rule); margin-top: 24px; }
+    .contact-directory li { list-style: none; padding: 13px 0; border-bottom: 1px solid var(--rule); font-size: 14.5px; }
+    .contact-directory span { display: block; font-size: 11px; text-transform: uppercase; letter-spacing: 0.1em; color: var(--bordeaux); margin-bottom: 2px; }
+
+    .form-wrap { background: var(--white); border: 1px solid var(--rule); padding: 36px; }
+    .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+    .field { margin-bottom: 18px; }
+    .field label { display: block; font-size: 13px; margin-bottom: 6px; color: var(--black); }
+    .input { width: 100%; padding: 10px 12px; font-family: inherit; font-size: 14.5px; border: 1px solid var(--rule); background: var(--bg); }
+    .input:focus { outline: none; border-color: var(--bordeaux); background: var(--white); }
+    textarea.input { min-height: 125px; resize: vertical; }
+    .err { color: var(--bordeaux); font-size: 12.5px; margin-top: 4px; display: none; }
+    .success-box { display: none; padding: 28px; background: var(--beige); border: 1px solid var(--bordeaux); }
+    .success-box.open { display: block; }
+
+    /* Nagyító ablak */
+    .modal-bg { position: fixed; inset: 0; z-index: 250; background: rgba(27, 26, 25, 0.78); display: none; align-items: center; justify-content: center; padding: 20px; }
+    .modal-bg.open { display: flex; }
+    .modal { background: var(--white); max-width: 900px; width: 100%; max-height: 90vh; overflow-y: auto; display: grid; grid-template-columns: 1.1fr 0.9fr; position: relative; border: 1px solid var(--rule); }
+    .modal-close { position: absolute; top: 12px; right: 12px; width: 34px; height: 34px; background: var(--white); border: 1px solid var(--rule); font-size: 20px; }
+    .modal-close:hover { background: var(--bordeaux); color: var(--white); }
+    .modal-left { background: var(--beige); padding: 24px; display: flex; align-items: center; justify-content: center; }
+    .modal-left img { max-height: 68vh; object-fit: contain; }
+    .modal-right { padding: 36px 28px; display: flex; flex-direction: column; justify-content: center; }
+    .modal-right h2 { font-size: 32px; margin: 6px 0 8px; }
+    .modal-specs { margin: 16px 0; padding: 12px 0; border-top: 1px solid var(--rule); border-bottom: 1px solid var(--rule); font-size: 14px; display: grid; gap: 6px; }
+
+    /* Lábléc */
+    footer { background: var(--white); border-top: 1px solid var(--rule); padding: 44px 0 28px; font-size: 13.5px; color: var(--muted); }
+    .footer-top { display: flex; justify-content: space-between; align-items: flex-start; flex-wrap: wrap; gap: 28px; padding-bottom: 24px; border-bottom: 1px solid var(--rule); }
+    .footer-nav { display: flex; flex-wrap: wrap; gap: 20px; list-style: none; }
+    .footer-nav a:hover { color: var(--bordeaux); }
+    .footer-bot { padding-top: 18px; display: flex; justify-content: space-between; flex-wrap: wrap; gap: 10px; font-size: 12.5px; }
+
+    @media (max-width: 1120px) {
+      .edge-brush { width: 32px; opacity: 0.62; }
+    }
+    @media (max-width: 960px) {
+      .opening-grid, .vision-grid, .featured-lead, .about-layout, .contact-layout, .modal { grid-template-columns: 1fr; }
+      .hero-composition { grid-template-columns: 1fr 0.8fr; }
+      .comp-side { margin-top: 32px; }
+      .featured-pair { grid-template-columns: 1fr 1fr; gap: 28px; }
+      .featured-pair .art-item:nth-child(2) { margin-top: 0; }
+      .art-grid { grid-template-columns: repeat(2, 1fr); }
+      .art-item.wide { grid-column: span 2; }
+      .ledger-row { grid-template-columns: 44px 1fr; gap: 10px 20px; }
+      .ledger-desc, .ledger-action { grid-column: 2; }
+      .ex-row { grid-template-columns: 1fr; gap: 12px; }
+    }
+    @media (max-width: 640px) {
+      .edge-brush { top: 82px; width: 18px; opacity: 0.52; }
+      .wrap { padding: 0 24px; }
+      .header-inner { height: 82px; }
+      .logo-svg { height: 58px; }
+      .menu-label-txt { display: none; }
+      .band { padding: 52px 0; }
+      .opening { padding: 40px 0 56px; }
+      .opening-text { padding-top: 0; }
+      .vision-aside { padding: 36px 28px 38px; }
+      .vision-aside p { font-size: 19px; }
+      .hero-composition, .featured-pair, .art-grid, .form-row { grid-template-columns: 1fr; }
+      .art-item.wide { grid-column: span 1; }
+      .art-item.wide .art-frame { aspect-ratio: 4 / 3; }
+      .comp-side { margin-top: 0; }
+      .form-wrap { padding: 24px 18px; }
+    }
+  </style>
+</head>
+<body>
+
+<div id="app">
+  <input type="file" id="file-picker" accept="image/*" style="display:none;" />
+
+  <!-- BAL OLDALI BORDÓ ECSETVONÁSOK -->
+  <div class="edge-brush edge-brush-left" aria-hidden="true">
+    <svg viewBox="0 0 130 1000" preserveAspectRatio="none" xmlns="http://www.w3.org/2000/svg">
+      <defs>
+        <filter id="brush-tex-l" x="-15%" y="-5%" width="145%" height="110%">
+          <feTurbulence type="fractalNoise" baseFrequency="0.032 0.075" numOctaves="3" seed="4" result="noise" />
+          <feDisplacementMap in="SourceGraphic" in2="noise" scale="7" xChannelSelector="R" yChannelSelector="G" />
+        </filter>
+      </defs>
+      <g filter="url(#brush-tex-l)">
+        <path d="M -10 15 C 48 26, 78 105, 32 230 C 10 290, 56 365, 22 452 C 6 492, -6 518, -10 530 Z" fill="#8B2628" opacity="0.34" />
+        <path d="M -8 38 C 30 60, 48 138, 16 225 C 2 268, 28 328, 8 395 L -10 410 Z" fill="#6B1B1D" opacity="0.38" />
+        <path d="M 38 78 C 58 124, 52 178, 30 226" stroke="#8B2628" stroke-width="3" stroke-linecap="round" fill="none" opacity="0.45" />
+        <path d="M 54 110 C 66 146, 62 184, 46 216" stroke="#A53432" stroke-width="1.8" stroke-linecap="round" fill="none" opacity="0.4" />
+        <path d="M 24 270 C 44 316, 42 368, 18 422" stroke="#A53432" stroke-width="2.2" stroke-linecap="round" fill="none" opacity="0.42" />
+        <path d="M -10 495 C 20 510, 32 548, 10 595 L -10 610 Z" fill="#A53432" opacity="0.28" />
+        <path d="M 22 518 C 36 544, 30 572, 16 598" stroke="#8B2628" stroke-width="1.8" stroke-linecap="round" fill="none" opacity="0.4" />
+        <path d="M -10 608 C 36 632, 66 710, 26 808 C 8 854, 48 920, 14 982 L -10 995 Z" fill="#8B2628" opacity="0.34" />
+        <path d="M -8 655 C 24 688, 34 752, 8 824 L -10 842 Z" fill="#6B1B1D" opacity="0.36" />
+        <path d="M 36 686 C 54 732, 46 786, 22 842" stroke="#8B2628" stroke-width="2.6" stroke-linecap="round" fill="none" opacity="0.44" />
+        <path d="M 22 872 C 36 912, 32 950, 14 985" stroke="#A53432" stroke-width="2" stroke-linecap="round" fill="none" opacity="0.38" />
+      </g>
+    </svg>
+  </div>
+
+  <!-- JOBB OLDALI BORDÓ ECSETVONÁSOK -->
+  <div class="edge-brush edge-brush-right" aria-hidden="true">
+    <svg viewBox="0 0 130 1000" preserveAspectRatio="none" xmlns="http://www.w3.org/2000/svg">
+      <defs>
+        <filter id="brush-tex-r" x="-25%" y="-5%" width="145%" height="110%">
+          <feTurbulence type="fractalNoise" baseFrequency="0.032 0.075" numOctaves="3" seed="11" result="noise" />
+          <feDisplacementMap in="SourceGraphic" in2="noise" scale="7" xChannelSelector="R" yChannelSelector="G" />
+        </filter>
+      </defs>
+      <g filter="url(#brush-tex-r)">
+        <path d="M 140 48 C 94 74, 72 152, 106 244 C 122 288, 134 316, 140 330 Z" fill="#8B2628" opacity="0.3" />
+        <path d="M 138 92 C 108 118, 98 175, 118 242 L 140 265 Z" fill="#6B1B1D" opacity="0.34" />
+        <path d="M 90 112 C 74 162, 82 214, 102 268" stroke="#A53432" stroke-width="2.5" stroke-linecap="round" fill="none" opacity="0.44" />
+        <path d="M 76 154 C 66 190, 72 224, 86 256" stroke="#8B2628" stroke-width="1.6" stroke-linecap="round" fill="none" opacity="0.36" />
+        <path d="M 140 385 C 82 418, 56 508, 94 622 C 118 696, 68 784, 104 888 C 120 934, 132 965, 140 985 Z" fill="#8B2628" opacity="0.34" />
+        <path d="M 138 438 C 100 474, 84 548, 112 634 C 126 682, 98 752, 120 822 L 140 836 Z" fill="#6B1B1D" opacity="0.38" />
+        <path d="M 78 485 C 62 536, 70 594, 92 652" stroke="#8B2628" stroke-width="2.8" stroke-linecap="round" fill="none" opacity="0.45" />
+        <path d="M 64 528 C 54 568, 60 606, 74 644" stroke="#A53432" stroke-width="1.7" stroke-linecap="round" fill="none" opacity="0.36" />
+        <path d="M 96 728 C 76 778, 82 836, 104 892" stroke="#A53432" stroke-width="2.3" stroke-linecap="round" fill="none" opacity="0.42" />
+      </g>
+    </svg>
+  </div>
+
+  <!-- FEJLÉC: KÖZÉPEN LOGÓ, BALRA MENÜFÜL NYITÓ, JOBBRA HU / EN -->
+  <header>
+    <div class="wrap header-inner">
+      <div class="header-left">
+        <button type="button" class="menu-open-btn" data-action="open-drawer" aria-label="Menü megnyitása">
+          <span class="menu-lines"><span></span><span></span><span></span></span>
+          <span class="menu-label-txt" data-i18n="menu_btn">Menü</span>
+        </button>
+      </div>
+
+      <div class="header-center">
+        <a href="#home" data-page="home" aria-label="Dora's Art Gallery">
+          <svg class="logo-svg" viewBox="0 0 320 198" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <text x="160" y="36" text-anchor="middle" font-family="'Cormorant Garamond', Georgia, serif" font-weight="400" font-size="40" letter-spacing="1" fill="#A53432">Dora's Art Gallery</text>
+            <path d="M 69 78 C 85 52, 134 48, 174 58 C 214 68, 212 96, 176 118 C 142 138, 92 146, 65 130 C 78 135, 118 134, 152 114 C 186 94, 192 72, 162 64 C 132 56, 86 64, 69 78 Z" fill="#A53432" />
+            <path d="M 129 56 L 82 126 L 88 128 L 136 58 Z" fill="#A53432" />
+            <path d="M 162 56 L 106 130 L 113 132 L 158 69 L 146 139 C 145 145, 151 148, 154 142 L 166 59 C 167 55, 164 54, 162 56 Z" fill="#A53432" />
+            <path d="M 111 77 C 132 79, 141 97, 142 134 C 137 104, 128 84, 108 82 Z" fill="#A53432" />
+            <path d="M 211 106 C 194 114, 168 132, 154 156 C 141 178, 151 193, 174 189 C 177 183, 184 166, 190 150 L 207 150 L 209 144 L 184 144 C 179 158, 174 173, 171 180 C 160 183, 154 174, 163 158 C 175 137, 197 121, 211 106 Z" fill="#A53432" />
+            <path d="M 149 169 L 143 189 L 150 187 L 155 170 Z" fill="#A53432" />
+          </svg>
+        </a>
+      </div>
+
+      <div class="header-right">
+        <div class="lang-switch">
+          <button type="button" class="lang-btn active" data-action="lang" data-lang="hu">HU</button>
+          <span style="color: var(--rule);">/</span>
+          <button type="button" class="lang-btn" data-action="lang" data-lang="en">EN</button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- OLDALRÓL KINYÍLÓ MENÜFÜL -->
+  <div class="drawer-backdrop" id="drawer-backdrop" data-action="close-drawer"></div>
+  <aside class="side-drawer" id="side-drawer" aria-hidden="true">
+    <div>
+      <div class="drawer-head">
+        <span class="drawer-brand">Dora’s Art Gallery</span>
+        <button type="button" class="drawer-close" data-action="close-drawer" aria-label="Menü bezárása">&times;</button>
+      </div>
+
+      <ul class="drawer-menu">
+        <li><a href="#home" class="drawer-link active" data-page="home" data-i18n="nav_home">Kezdőlap</a></li>
+        <li><a href="#about" class="drawer-link" data-page="about" data-i18n="nav_about">Rólunk</a></li>
+        <li><a href="#gallery" class="drawer-link" data-page="gallery" data-i18n="nav_gallery">Galéria</a></li>
+        <li><a href="#exhibitions" class="drawer-link" data-page="exhibitions" data-i18n="nav_exhibitions">Kiállítások</a></li>
+        <li><a href="#contact" class="drawer-link" data-page="contact" data-i18n="nav_contact">Kapcsolat</a></li>
+      </ul>
+    </div>
+
+    <div class="drawer-foot">
+      <button type="button" class="btn btn-fill" style="width:100%;" data-page="contact" data-i18n="nav_cta">Ajánlatkérés</button>
+      <div>
+        <div data-i18n="con_addr_v">6800 Hódmezővásárhely, Petőfi utca 6.</div>
+        <div>doras.art.gallery@gmail.com</div>
+        <div>0640450541 · 8:00 – 17:00</div>
+      </div>
+    </div>
+  </aside>
+
+  <!-- 1. KEZDŐLAP -->
+  <section id="page-home" class="page active">
+    <div class="opening">
+      <div class="wrap opening-grid">
+        <div class="opening-text">
+          <div class="note-line" data-i18n="hero_kicker">Hódmezővásárhely · Petőfi utca 6.</div>
+          <h1 data-i18n="hero_title">Csendes tárgyak, őszinte vonalak, <em>élő színek.</em></h1>
+          <p data-i18n="hero_desc">Üdvözöljük a Dora’s Art Gallery-ben. Hódmezővásárhelyi műhelyünkben és galériánkban eredeti pasztellek, szénrajzok és személyre szabott festmények várják azokat, akik valódi kézzel készült műalkotást keresnek otthonukba.</p>
+          <div class="opening-actions">
+            <button type="button" class="btn btn-fill" data-page="gallery" data-i18n="hero_btn1">Alkotások megtekintése</button>
+            <button type="button" class="btn btn-line" data-page="contact" data-i18n="hero_btn2">Egyedi kérés</button>
+          </div>
+        </div>
+
+        <div class="hero-composition">
+          <figure class="comp-main">
+            <img id="hero-img-1" alt="Piros zománclábasok — Tóth Enikő Dóra" />
+            <figcaption class="comp-cap">
+              <span data-i18n="hero_cap1">Piros zománclábasok</span>
+              <span>Szárazpasztell</span>
+            </figcaption>
+          </figure>
+          <figure class="comp-side">
+            <img id="hero-img-2" alt="Fűzős bakancs — Tóth Enikő Dóra" />
+            <figcaption class="comp-cap">
+              <span data-i18n="hero_cap2">Fűzős bakancs</span>
+              <span>Pasztell</span>
+            </figcaption>
+          </figure>
+        </div>
+      </div>
+    </div>
+
+    <!-- SZEMÉLYES BEMUTATKOZÁS & IDÉZET BORDÓ FESTÉKPACÁBAN -->
+    <div class="band band-white">
+      <div class="wrap vision-grid">
+        <div class="vision-aside">
+          <svg class="blotch-bg" viewBox="0 0 500 400" preserveAspectRatio="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+            <defs>
+              <filter id="blotch-tex" x="-12%" y="-12%" width="124%" height="124%">
+                <feTurbulence type="fractalNoise" baseFrequency="0.028" numOctaves="4" seed="7" result="noise" />
+                <feDisplacementMap in="SourceGraphic" in2="noise" scale="11" xChannelSelector="R" yChannelSelector="G" />
+              </filter>
+            </defs>
+            <g filter="url(#blotch-tex)">
+              <!-- Halványabb külső festékterülés -->
+              <path d="M 38 42 C 125 14, 290 12, 412 34 C 468 44, 488 102, 476 184 C 466 258, 482 324, 434 360 C 356 388, 175 390, 74 368 C 22 356, 12 288, 22 204 C 28 134, 6 72, 38 42 Z" fill="#A53432" opacity="0.34" />
+              <!-- Fő mélybordó festékpaca -->
+              <path d="M 46 48 C 144 26, 304 28, 414 44 C 464 52, 474 114, 464 190 C 454 260, 462 324, 416 350 C 338 378, 170 374, 74 356 C 28 346, 22 282, 30 202 C 36 130, 18 70, 46 48 Z" fill="#7D1E20" opacity="0.95" />
+              <!-- Belső sötétebb ecset-árnyalat a mélységért -->
+              <path d="M 74 72 C 174 52, 326 56, 416 74 C 446 80, 448 164, 438 238 C 428 302, 416 326, 344 342 C 238 358, 118 348, 72 326 C 46 314, 48 178, 56 116 C 60 88, 62 76, 74 72 Z" fill="#631618" opacity="0.45" />
+              <!-- Kis festékfröccsenések és ecsetnyomok a széleken -->
+              <circle cx="468" cy="38" r="7" fill="#8B2628" opacity="0.78" />
+              <circle cx="484" cy="60" r="3.5" fill="#A53432" opacity="0.65" />
+              <circle cx="24" cy="368" r="6" fill="#8B2628" opacity="0.72" />
+              <circle cx="44" cy="384" r="3" fill="#6B1B1D" opacity="0.6" />
+              <path d="M 442 356 C 462 362, 478 352, 484 342" stroke="#8B2628" stroke-width="3.5" stroke-linecap="round" fill="none" opacity="0.7" />
+              <path d="M 16 58 C 28 42, 44 26, 64 20" stroke="#A53432" stroke-width="3" stroke-linecap="round" fill="none" opacity="0.65" />
+            </g>
+          </svg>
+          <div class="vision-quote-inner">
+            <p data-i18n="vision_quote">„A művészet nézőpont kérdése, és jelentése sosem ugyanaz mindenki számára. Amit az egyik ember szépségnek lát, azt a másik másként élheti meg. A Dora’s Art Gallery-ben hiszünk abban, hogy a művészet valódi értéke abban rejlik, hogy képes különböző érzelmeket, gondolatokat és értelmezéseket ébreszteni.”</p>
+            <span data-i18n="vision_sig">Dora’s Art Gallery · Tóth Enikő Dóra</span>
+          </div>
+        </div>
+
+        <div class="vision-body">
+          <p data-i18n="vision_p1">A Dora’s Art Gallery egy kis, független művészeti térként indult azzal a szándékkal, hogy teret adjon a gondosan megfigyelt hétköznapi tárgyaknak, a karakteres portréknak és az anyag tiszteletének — legyen szó porpasztellről, olajpasztellről vagy szénről.</p>
+          <p data-i18n="vision_p2">Nálunk minden műalkotás egyszeri darab. A kiállításokon személyesen is találkozhatunk, beszélgethetünk a képek születéséről, és ha egy adott hangulatot, emléket vagy teret szeretne viszontlátni vásznon vagy papíron, örömmel készítünk egyedi alkotást is.</p>
+          <button type="button" class="inline-link" data-page="about" data-i18n="vision_link">A galéria története &rarr;</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- VÁLOGATOTT MŰVEK -->
+    <div class="band">
+      <div class="wrap">
+        <div class="sec-head">
+          <h2 data-i18n="feat_title">Jelenleg kiemelt művek</h2>
+          <button type="button" class="inline-link" data-page="gallery" data-i18n="feat_btn">Teljes gyűjtemény (8) &rarr;</button>
+        </div>
+        <div id="home-featured-area"></div>
+      </div>
+    </div>
+
+    <!-- 3 SZOLGÁLTATÁS -->
+    <div class="band band-white">
+      <div class="wrap">
+        <div class="sec-head">
+          <h2 data-i18n="srv_title">Kínálatunk és szolgáltatások</h2>
+        </div>
+        <div class="ledger" id="home-ledger"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 2. RÓLUNK -->
+  <section id="page-about" class="page">
+    <div class="page-intro">
+      <div class="wrap">
+        <h1 data-i18n="nav_about">Rólunk</h1>
+        <p data-i18n="about_lead">Tóth Enikő Dóra által alapított művészeti galéria Hódmezővásárhelyen — az egyedi festmények, kiállítások és személyre szabott alkotások otthona.</p>
+      </div>
+    </div>
+
+    <div class="band band-white">
+      <div class="wrap about-layout">
+        <div class="about-copy">
+          <h2 style="font-size: 34px; margin-bottom: 18px;" data-i18n="about_title">Dora’s Art Gallery</h2>
+          <p data-i18n="about_p1">Galériánk tehetséges alkotók egyedi, eredeti festményeit, pasztellmunkáit és szénrajzait kínálja. Minden alkotás egyszeri és megismételhetetlen, és segít kreativitást és szépséget vinni otthonába.</p>
+          <p data-i18n="about_p2">Emellett művészeti kiállításokat szervezünk, ahol a látogatók különböző művészeti stílusokat fedezhetnek fel és találkozhatnak az alkotókkal, valamint személyre szabott festmények rendelésére is van lehetőség.</p>
+
+          <div class="facts">
+            <div class="fact-row"><span data-i18n="co_name">Hivatalos név</span><span>Dora’s Art Gallery</span></div>
+            <div class="fact-row"><span data-i18n="co_form">Vállalkozási forma</span><span data-i18n="co_form_v">Egyéni vállalkozás</span></div>
+            <div class="fact-row"><span data-i18n="co_founder">Alapító</span><span>Tóth Enikő Dóra</span></div>
+            <div class="fact-row"><span data-i18n="co_date">Alapítás dátuma</span><span>2026.11.24</span></div>
+            <div class="fact-row"><span data-i18n="co_tax">Nyilvántartási / Adószám</span><span>HU2026112413</span></div>
+            <div class="fact-row"><span data-i18n="co_web">Weboldal</span><span>d.Agallery.com</span></div>
+          </div>
+
+          <div style="margin-top: 28px;">
+            <button type="button" class="btn btn-line" data-page="contact" data-i18n="about_cta">Kapcsolatfelvétel</button>
+          </div>
+        </div>
+
+        <figure class="comp-main">
+          <img id="about-img" alt="Kettős portré — Tóth Enikő Dóra" />
+          <figcaption class="comp-cap">
+            <span data-i18n="about_cap">Kettős portré (Szénrajz)</span>
+            <span>Tóth Enikő Dóra</span>
+          </figcaption>
+        </figure>
+      </div>
+    </div>
+  </section>
+
+  <!-- 3. GALÉRIA -->
+  <section id="page-gallery" class="page">
+    <div class="page-intro">
+      <div class="wrap">
+        <h1 data-i18n="nav_gallery">Galéria</h1>
+        <p data-i18n="gal_lead">Eladó és referencia művek. Kattintson bármelyik képre a nagyításhoz vagy az érdeklődéshez.</p>
+      </div>
+    </div>
+
+    <div class="band band-white">
+      <div class="wrap">
+        <div class="filters">
+          <button type="button" class="filter-btn active" data-action="filter" data-cat="all" data-i18n="cat_all">Mind (8)</button>
+          <button type="button" class="filter-btn" data-action="filter" data-cat="stilllife" data-i18n="cat_still">Csendélet</button>
+          <button type="button" class="filter-btn" data-action="filter" data-cat="figurative" data-i18n="cat_fig">Portré &amp; Figurális</button>
+          <button type="button" class="filter-btn" data-action="filter" data-cat="series" data-i18n="cat_series">Sorozat</button>
+        </div>
+        <div class="art-grid" id="full-art"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 4. KIÁLLÍTÁSOK -->
+  <section id="page-exhibitions" class="page">
+    <div class="page-intro">
+      <div class="wrap">
+        <h1 data-i18n="nav_exhibitions">Kiállítások</h1>
+        <p data-i18n="ex_lead">Művészeti kiállításainkon a látogatók különböző stílusokat fedezhetnek fel, találkozhatnak az alkotókkal és kreatív élményekkel gazdagodhatnak. (Ingyenes vagy jegyes rendezvények.)</p>
+      </div>
+    </div>
+
+    <div class="band band-white">
+      <div class="wrap" id="ex-list"></div>
+    </div>
+  </section>
+
+  <!-- 5. KAPCSOLAT -->
+  <section id="page-contact" class="page">
+    <div class="page-intro">
+      <div class="wrap">
+        <h1 data-i18n="nav_contact">Kapcsolat</h1>
+        <p data-i18n="con_lead">Érdeklődjön festményeinkről, kiállításainkról, vagy kérjen egyedi árajánlatot személyre szabott műalkotásra.</p>
+      </div>
+    </div>
+
+    <div class="band band-white">
+      <div class="wrap contact-layout">
+        <div>
+          <h2 style="font-size: 30px; margin-bottom: 8px;">Dora’s Art Gallery</h2>
+          <p style="color: var(--muted);" data-i18n="con_sub">Keressen minket e-mailben, telefonon vagy személyesen.</p>
+          <ul class="contact-directory">
+            <li><span data-i18n="con_addr">Cím</span><div data-i18n="con_addr_v">6800 Hódmezővásárhely, Petőfi utca 6.</div></li>
+            <li><span data-i18n="con_hours">Nyitvatartás</span><div data-i18n="con_hours_v">Hétfő – Péntek: 8:00 – 17:00</div></li>
+            <li><span data-i18n="con_email">E-mail</span>doras.art.gallery@gmail.com</li>
+            <li><span data-i18n="con_phone">Telefon</span>0640450541</li>
+            <li><span>Instagram</span><a href="https://www.instagram.com/Dorasartgallery" target="_blank" rel="noopener">@Dorasartgallery</a></li>
+            <li><span>Facebook</span>Dora’s Art Gallery</li>
+          </ul>
+        </div>
+
+        <div class="form-wrap">
+          <form id="contact-form" novalidate>
+            <div class="form-row">
+              <div class="field">
+                <label for="c-name" data-i18n="f_name">Név *</label>
+                <input type="text" id="c-name" class="input" />
+                <div class="err" id="err-name" data-i18n="e_name">Kérjük, adja meg a nevét.</div>
+              </div>
+              <div class="field">
+                <label for="c-email" data-i18n="f_email">E-mail cím *</label>
+                <input type="email" id="c-email" class="input" />
+                <div class="err" id="err-email" data-i18n="e_email">Érvényes e-mail címet adjon meg.</div>
+              </div>
+            </div>
+
+            <div class="form-row">
+              <div class="field">
+                <label for="c-type" data-i18n="f_type">Téma</label>
+                <select id="c-type" class="input">
+                  <option value="Original Paintings" data-i18n="opt_1">Eredeti festmények</option>
+                  <option value="Art Exhibitions" data-i18n="opt_2">Művészeti kiállítások</option>
+                  <option value="Custom Artwork" data-i18n="opt_3">Egyedi műalkotás rendelése</option>
+                </select>
+              </div>
+              <div class="field">
+                <label for="c-subj" data-i18n="f_subj">Kiválasztott kép / megjegyzés</label>
+                <input type="text" id="c-subj" class="input" />
+              </div>
+            </div>
+
+            <div class="field">
+              <label for="c-msg" data-i18n="f_msg">Üzenet *</label>
+              <textarea id="c-msg" class="input"></textarea>
+              <div class="err" id="err-msg" data-i18n="e_msg">Írjon legalább néhány szavas üzenetet.</div>
+            </div>
+
+            <button type="submit" class="btn btn-fill" style="width:100%;" data-i18n="f_send">Üzenet küldése</button>
+          </form>
+
+          <div class="success-box" id="success-box">
+            <h3 style="font-size: 26px; margin-bottom: 8px;" data-i18n="s_title">Köszönjük az üzenetet!</h3>
+            <p id="s-text" style="color: var(--muted); margin-bottom: 18px;"></p>
+            <div style="display:flex; gap:10px; flex-wrap:wrap;">
+              <a id="mailto-btn" href="mailto:doras.art.gallery@gmail.com" class="btn btn-fill" data-i18n="s_mail">Megnyitás e-mailben</a>
+              <button type="button" class="btn btn-line" data-action="reset-form" data-i18n="s_new">Új üzenet</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- NAGYÍTÓ ABLAK -->
+  <div class="modal-bg" id="modal-bg">
+    <div class="modal">
+      <button type="button" class="modal-close" data-action="close-modal">&times;</button>
+      <div class="modal-left"><img id="m-img" src="" alt="" /></div>
+      <div class="modal-right">
+        <div class="note-line" id="m-cat" style="margin-bottom:4px;"></div>
+        <h2 id="m-title"></h2>
+        <div style="font-size:13px; color:var(--muted);">Tóth Enikő Dóra</div>
+        <div class="modal-specs">
+          <div><strong data-i18n="m_tech">Technika:</strong> <span id="m-med"></span></div>
+          <div><strong data-i18n="m_price">Árazás:</strong> <span id="m-price"></span></div>
+        </div>
+        <p id="m-desc" style="color:var(--muted); font-size:14px; margin-bottom:24px;"></p>
+        <button type="button" class="btn btn-fill" data-action="modal-inquire" data-i18n="m_btn">Érdeklődés / Vásárlás</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- LÁBLÉC -->
+  <footer>
+    <div class="wrap">
+      <div class="footer-top">
+        <div>
+          <strong style="color: var(--black); font-family: 'Cormorant Garamond', serif; font-size: 22px; font-weight: 500;">Dora’s Art Gallery</strong>
+          <div style="margin-top: 4px;" data-i18n="con_addr_v">6800 Hódmezővásárhely, Petőfi utca 6.</div>
+          <div>doras.art.gallery@gmail.com · 0640450541</div>
+        </div>
+        <ul class="footer-nav">
+          <li><a href="#home" data-page="home" data-i18n="nav_home">Kezdőlap</a></li>
+          <li><a href="#about" data-page="about" data-i18n="nav_about">Rólunk</a></li>
+          <li><a href="#gallery" data-page="gallery" data-i18n="nav_gallery">Galéria</a></li>
+          <li><a href="#exhibitions" data-page="exhibitions" data-i18n="nav_exhibitions">Kiállítások</a></li>
+          <li><a href="#contact" data-page="contact" data-i18n="nav_contact">Kapcsolat</a></li>
+        </ul>
+      </div>
+      <div class="footer-bot">
+        <span>&copy; 2026 Dora’s Art Gallery · Tóth Enikő Dóra (<span data-i18n="co_form_v">Egyéni vállalkozás</span>) · HU2026112413</span>
+        <span>Instagram: @Dorasartgallery · Facebook: Dora’s Art Gallery · d.Agallery.com</span>
+      </div>
+    </div>
+  </footer>
+</div>
+
+<script>
+(function() {
+  let lang = "hu";
+  let cat = "all";
+  let modalId = null;
+  let pickId = null;
+  let customFiles = {};
+
+  try { customFiles = JSON.parse(localStorage.getItem("dag_simple_imgs") || "{}"); } catch (e) {}
+
+  const T = {
+    hu: {
+      menu_btn: "Menü",
+      nav_home: "Kezdőlap", nav_about: "Rólunk", nav_gallery: "Galéria", nav_exhibitions: "Kiállítások", nav_contact: "Kapcsolat", nav_cta: "Ajánlatkérés",
+      hero_kicker: "Hódmezővásárhely · Petőfi utca 6.",
+      hero_title: "Csendes tárgyak, őszinte vonalak, <em>élő színek.</em>",
+      hero_desc: "Üdvözöljük a Dora’s Art Gallery-ben. Hódmezővásárhelyi műhelyünkben és galériánkban eredeti pasztellek, szénrajzok és személyre szabott festmények várják azokat, akik valódi kézzel készült műalkotást keresnek otthonukba.",
+      hero_btn1: "Alkotások megtekintése", hero_btn2: "Egyedi kérés",
+      hero_cap1: "Piros zománclábasok", hero_cap2: "Fűzős bakancs",
+      vision_quote: "„A művészet nézőpont kérdése, és jelentése sosem ugyanaz mindenki számára. Amit az egyik ember szépségnek lát, azt a másik másként élheti meg. A Dora’s Art Gallery-ben hiszünk abban, hogy a művészet valódi értéke abban rejlik, hogy képes különböző érzelmeket, gondolatokat és értelmezéseket ébreszteni.”",
+      vision_sig: "Dora’s Art Gallery · Tóth Enikő Dóra",
+      vision_p1: "A Dora’s Art Gallery egy kis, független művészeti térként indult azzal a szándékkal, hogy teret adjon a gondosan megfigyelt hétköznapi tárgyaknak, a karakteres portréknak és az anyag tiszteletének — legyen szó porpasztellről, olajpasztellről vagy szénről.",
+      vision_p2: "Nálunk minden műalkotás egyszeri darab. A kiállításokon személyesen is találkozhatunk, beszélgethetünk a képek születéséről, és ha egy adott hangulatot, emléket vagy teret szeretne viszontlátni vásznon vagy papíron, örömmel készítünk egyedi alkotást is.",
+      vision_link: "A galéria története →",
+      feat_title: "Jelenleg kiemelt művek", feat_btn: "Teljes gyűjtemény (8) →",
+      srv_title: "Kínálatunk és szolgáltatások", srv_btn: "Érdeklődés →",
+      about_lead: "Tóth Enikő Dóra által alapított művészeti galéria Hódmezővásárhelyen — az egyedi festmények, kiállítások és személyre szabott alkotások otthona.",
+      about_title: "Dora’s Art Gallery",
+      about_p1: "Galériánk tehetséges alkotók egyedi, eredeti festményeit, pasztellmunkáit és szénrajzait kínálja. Minden alkotás egyszeri és megismételhetetlen, és segít kreativitást és szépséget vinni otthonába.",
+      about_p2: "Emellett művészeti kiállításokat szervezünk, ahol a látogatók különböző művészeti stílusokat fedezhetnek fel és találkozhatnak az alkotókkal, valamint személyre szabott festmények rendelésére is van lehetőség.",
+      about_cap: "Kettős portré (Szénrajz)", about_cta: "Kapcsolatfelvétel",
+      co_name: "Hivatalos név", co_form: "Vállalkozási forma", co_form_v: "Egyéni vállalkozás", co_founder: "Alapító", co_date: "Alapítás dátuma", co_tax: "Nyilvántartási / Adószám", co_web: "Weboldal",
+      gal_lead: "Eladó és referencia művek. Kattintson bármelyik képre a nagyításhoz vagy az érdeklődéshez.",
+      cat_all: "Mind (8)", cat_still: "Csendélet", cat_fig: "Portré & Figurális", cat_series: "Sorozat",
+      ex_lead: "Művészeti kiállításainkon a látogatók különböző stílusokat fedezhetnek fel, találkozhatnak az alkotókkal és kreatív élményekkel gazdagodhatnak. (Ingyenes vagy jegyes rendezvények.)",
+      ex_btn: "Jelentkezés →",
+      con_lead: "Érdeklődjön festményeinkről, kiállításainkról, vagy kérjen egyedi árajánlatot személyre szabott műalkotásra.",
+      con_sub: "Keressen minket e-mailben, telefonon vagy személyesen.",
+      con_addr: "Cím", con_addr_v: "6800 Hódmezővásárhely, Petőfi utca 6.", con_hours: "Nyitvatartás", con_hours_v: "Hétfő – Péntek: 8:00 – 17:00", con_email: "E-mail", con_phone: "Telefon",
+      f_name: "Név *", f_email: "E-mail cím *", f_type: "Téma", f_subj: "Kiválasztott kép / megjegyzés", f_msg: "Üzenet *", f_send: "Üzenet küldése",
+      opt_1: "Eredeti festmények", opt_2: "Művészeti kiállítások", opt_3: "Egyedi műalkotás rendelése",
+      e_name: "Kérjük, adja meg a nevét.", e_email: "Érvényes e-mail címet adjon meg.", e_msg: "Írjon legalább néhány szavas üzenetet.",
+      s_title: "Köszönjük az üzenetet!", s_mail: "Megnyitás e-mailben", s_new: "Új üzenet",
+      m_tech: "Technika:", m_price: "Árazás:", m_btn: "Érdeklődés / Vásárlás", inq_short: "Érdeklődés →", pick: "Kép kiválasztása"
+    },
+    en: {
+      menu_btn: "Menu",
+      nav_home: "Home", nav_about: "About Us", nav_gallery: "Gallery", nav_exhibitions: "Exhibitions", nav_contact: "Contact", nav_cta: "Inquire",
+      hero_kicker: "Hódmezővásárhely · Petőfi street 6",
+      hero_title: "Quiet objects, honest lines, <em>living color.</em>",
+      hero_desc: "Welcome to Dora’s Art Gallery. In our Hódmezővásárhely studio and gallery, original pastels, charcoal studies, and bespoke paintings await those seeking authentic handmade art for their home.",
+      hero_btn1: "View Works", hero_btn2: "Custom Request",
+      hero_cap1: "Red Enamel Pots", hero_cap2: "Lace-Up Boots",
+      vision_quote: "“Art is a matter of perspective, and its meaning is never the same for everyone. What one person sees as beauty, another may see differently. At Dora's Art Gallery, we believe that the true value of art lies in its ability to evoke different emotions, thoughts and interpretations.”",
+      vision_sig: "Dora’s Art Gallery · Tóth Enikő Dóra",
+      vision_p1: "Dora’s Art Gallery began as an intimate, independent space devoted to closely observed everyday objects, expressive portraits, and respect for raw materials—whether soft pastel, oil pastel, or charcoal.",
+      vision_p2: "Every piece here is one of a kind. At our exhibitions we welcome visitors to meet the artists in person, and if you wish to see a personal memory or mood translated onto paper or canvas, we gladly accept custom commissions.",
+      vision_link: "About the gallery →",
+      feat_title: "Featured Works", feat_btn: "Full Collection (8) →",
+      srv_title: "Our Offerings", srv_btn: "Inquire →",
+      about_lead: "Art gallery founded by Tóth Enikő Dóra in Hódmezővásárhely — a home for original paintings, exhibitions, and custom artwork.",
+      about_title: "Dora’s Art Gallery",
+      about_p1: "Our gallery offers unique, original paintings, pastels, and charcoal drawings created by talented artists. Each artwork is one of a kind and helps bring creativity and beauty into your home.",
+      about_p2: "We also organize art exhibitions where visitors can discover different artistic styles and meet artists, as well as personalized custom paintings based on your ideas or special occasions.",
+      about_cap: "Double Portrait (Charcoal)", about_cta: "Contact Us",
+      co_name: "Official Name", co_form: "Legal Structure", co_form_v: "Sole Proprietorship", co_founder: "Founder", co_date: "Founded", co_tax: "Registration / Tax ID", co_web: "Website",
+      gal_lead: "Available works and portfolio references. Click any artwork to view details or send an inquiry.",
+      cat_all: "All (8)", cat_still: "Still Life", cat_fig: "Portraits & Figures", cat_series: "Series",
+      ex_lead: "We organize art exhibitions where visitors can discover different artistic styles, meet artists and enjoy creative experiences. (Free entry or ticket-based events.)",
+      ex_btn: "Inquire →",
+      con_lead: "Inquire about available paintings, exhibitions, or request an individual quotation for custom artwork.",
+      con_sub: "Feel free to contact us by email, phone, or in person.",
+      con_addr: "Address", con_addr_v: "Hungary, 6800 Hódmezővásárhely, Petőfi street 6", con_hours: "Hours", con_hours_v: "Monday – Friday: 8:00 – 17:00", con_email: "Email", con_phone: "Phone",
+      f_name: "Name *", f_email: "Email *", f_type: "Topic", f_subj: "Selected artwork / note", f_msg: "Message *", f_send: "Send Message",
+      opt_1: "Original Paintings", opt_2: "Art Exhibitions", opt_3: "Custom Artwork",
+      e_name: "Please enter your name.", e_email: "Please enter a valid email.", e_msg: "Please write a short message.",
+      s_title: "Thank you for your message!", s_mail: "Open in Email App", s_new: "New Message",
+      m_tech: "Technique:", m_price: "Pricing:", m_btn: "Inquire / Buy", inq_short: "Inquire →", pick: "Select Image"
+    }
+  };
+
+  const artworks = [
+    { id: 1, wide: false, cat: "stilllife", catTxt: { hu: "Csendélet", en: "Still Life" }, title: { hu: "Fűzős bakancs", en: "Lace-Up Boots" }, med: { hu: "Pasztell, papír", en: "Pastel on paper" }, price: { hu: "Méret és technika alapján", en: "Varies by size & technique" }, desc: { hu: "Színes pasztellfestmény fűzős bőrbakancsról meleg okker és zöld tónusokkal.", en: "Original pastel painting of lace-up boots with warm ochre and green tones." } },
+    { id: 2, wide: true, cat: "series", catTxt: { hu: "Sorozat", en: "Series" }, title: { hu: "Háromrészes csendélet-sorozat", en: "Three-Part Still Life Series" }, med: { hu: "Pasztell, papír (3 db)", en: "Pastel on paper (3 pcs)" }, price: { hu: "Méret és technika alapján", en: "Varies by size & technique" }, desc: { hu: "Ónkancsó, fémvödör és kék viharlámpa — összetartozó 3 darabos csendélet-sorozat.", en: "Pewter pitcher, silver bucket, and blue storm lantern — a cohesive 3-piece series." } },
+    { id: 3, wide: true, cat: "stilllife", catTxt: { hu: "Csendélet", en: "Still Life" }, title: { hu: "Zöld kanna és tölcsér", en: "Green Canister & Funnel" }, med: { hu: "Pasztell, papír", en: "Pastel on paper" }, price: { hu: "Méret és technika alapján", en: "Varies by size & technique" }, desc: { hu: "Zöld fémkanna és ezüst tölcsér kifejező árnyékjátékkal.", en: "Vintage green canister and silver funnel with bold cast shadows." } },
+    { id: 4, wide: false, cat: "stilllife", catTxt: { hu: "Csendélet", en: "Still Life" }, title: { hu: "Két csizma", en: "Two Boots" }, med: { hu: "Pasztell és szén, papír", en: "Pastel & charcoal" }, price: { hu: "Méret és technika alapján", en: "Varies by size & technique" }, desc: { hu: "Két magas szárú csizma sárga kontúrfénnyel és meleg tónusokkal.", en: "Tall boots rendered in pastel and charcoal with warm highlights." } },
+    { id: 5, wide: false, cat: "stilllife", catTxt: { hu: "Csendélet", en: "Still Life" }, title: { hu: "Piros zománclábasok", en: "Red Enamel Pots" }, med: { hu: "Szárazpasztell, papír", en: "Soft pastel on paper" }, price: { hu: "Méret és technika alapján", en: "Varies by size & technique" }, desc: { hu: "Egymásba tett piros zománclábasok sötét faasztalon, aranysárga háttérrel.", en: "Nested red enamel pots on a dark wooden table against warm yellow light." } },
+    { id: 6, wide: false, cat: "figurative", catTxt: { hu: "Portré", en: "Portrait" }, title: { hu: "Szemüveges portré", en: "Portrait with Glasses" }, med: { hu: "Olajpasztell, papír", en: "Oil pastel on paper" }, price: { hu: "Méret és technika alapján", en: "Varies by size & technique" }, desc: { hu: "Élénk színű, kifejező portré szemüvegét igazító férfiról.", en: "Vibrant, expressive oil pastel portrait of a man adjusting his glasses." } },
+    { id: 7, wide: false, cat: "figurative", catTxt: { hu: "Figurális", en: "Figurative" }, title: { hu: "Várakozás — Két alak", en: "Waiting — Two Figures" }, med: { hu: "Olajpasztell, papír", en: "Oil pastel on paper" }, price: { hu: "Méret és technika alapján", en: "Varies by size & technique" }, desc: { hu: "Két álló alak dinamikus ecset- és krétakezeléssel.", en: "Two standing figures in expressive oil pastel strokes." } },
+    { id: 8, wide: false, cat: "figurative", catTxt: { hu: "Portré", en: "Portrait" }, title: { hu: "Kettős portré", en: "Double Portrait" }, med: { hu: "Szénrajz, papír", en: "Charcoal on paper" }, price: { hu: "Méret és technika alapján", en: "Varies by size & technique" }, desc: { hu: "Két egymásba fonódó arckifejezés drámai szénrajzban.", en: "Dramatic double portrait drawn in charcoal from two overlapping angles." } }
+  ];
+
+  const services = [
+    { num: "01", type: "Original Paintings", title: { hu: "Eredeti festmények", en: "Original Paintings" }, price: { hu: "Az árak a mérettől, technikától és az alkotótól függően változnak", en: "Prices vary depending on the size, technique and artist" }, desc: { hu: "Galériánk tehetséges művészek által készített, egyedi, eredeti festményeket kínál. Minden alkotás megismételhetetlen, és segít kreativitást és szépséget vinni otthonába.", en: "Our gallery offers unique, original paintings created by talented artists. Each artwork is one of a kind and helps customers bring creativity and beauty into their homes." } },
+    { num: "02", type: "Art Exhibitions", title: { hu: "Művészeti kiállítások", en: "Art Exhibitions" }, price: { hu: "Ingyenes belépés vagy jegyes rendezvények.", en: "Free entry or ticket-based events." }, desc: { hu: "Művészeti kiállításokat szervezünk, ahol a látogatók különböző művészeti stílusokat fedezhetnek fel, találkozhatnak az alkotókkal, és kreatív élményekkel gazdagodhatnak.", en: "We organize art exhibitions where visitors can discover different artistic styles, meet artists and enjoy creative experiences." } },
+    { num: "03", type: "Custom Artwork", title: { hu: "Egyedi műalkotás rendelésre", en: "Custom Artwork" }, price: { hu: "Egyedi árajánlat az ügyfél kérése alapján", en: "Individual quotation based on the customer’s request" }, desc: { hu: "Ügyfeleink személyre szabott festményeket rendelhetnek saját elképzeléseik, ízlésük vagy különleges alkalom alapján. Minden alkotás gondossággal és kreativitással készül.", en: "Customers can order personalized paintings based on their ideas, preferences or special occasion. Each artwork is made with care and creativity." } }
+  ];
+
+  const exhibitions = [
+    { status: { hu: "Ingyenes / Jegyes rendezvény", en: "Free entry / Ticketed" }, title: { hu: "Nyitó kiállítás — Pasztellek és Szénrajzok", en: "Opening Exhibition — Pastels & Charcoal" }, desc: { hu: "Tóth Enikő Dóra válogatott munkái Hódmezővásárhelyen (Petőfi utca 6.). Találkozzon személyesen az alkotóval.", en: "Selected works by Tóth Enikő Dóra in Hódmezővásárhely (Petőfi street 6). Meet the artist in person." } },
+    { status: { hu: "Közelgő esemény", en: "Upcoming Event" }, title: { hu: "Tavaszi művészeti találkozó", en: "Spring Art Showcase" }, desc: { hu: "Különböző művészeti stílusok bemutatója és kötetlen beszélgetés az alkotókkal.", en: "Discover diverse artistic styles and enjoy creative experiences with visiting artists." } }
+  ];
+
+  function fallbackSvg(title, id) {
+    const txt = lang === "en" ? `Put kep${id}.jpg in folder` : `Tedd a mappába: kep${id}.jpg`;
+    return "data:image/svg+xml;charset=UTF-8," + encodeURIComponent(
+      `<svg xmlns='http://www.w3.org/2000/svg' width='400' height='500'><rect width='400' height='500' fill='#EFE8DC'/><rect x='16' y='16' width='368' height='468' fill='none' stroke='#8B2628' stroke-width='1.5'/><text x='200' y='230' text-anchor='middle' font-family='Georgia,serif' font-size='22' fill='#8B2628'>${title}</text><text x='200' y='265' text-anchor='middle' font-family='sans-serif' font-size='13' fill='#665E57'>${txt}</text></svg>`
+    );
+  }
+
+  function loadImg(img, id, title, pickBtn) {
+    if (!img) return;
+    if (customFiles[id]) {
+      img.onerror = null;
+      img.src = customFiles[id];
+      if (pickBtn) pickBtn.classList.remove("visible");
+      return;
+    }
+    const exts = [".jpg", ".jpeg", ".png", ".webp", ".JPG", ".JPEG", ".PNG"];
+    const files = [];
+    ["kep" + id, String(id)].forEach(p => exts.forEach(x => files.push(p + x)));
+    let i = 0;
+    img.onload = () => { if (pickBtn && !img.src.startsWith("data:")) pickBtn.classList.remove("visible"); };
+    img.onerror = () => {
+      i++;
+      if (i < files.length) img.src = files[i];
+      else {
+        img.onerror = null;
+        img.src = fallbackSvg(title, id);
+        if (pickBtn) pickBtn.classList.add("visible");
+      }
+    };
+    img.src = files[0];
+  }
+
+  function cardHTML(a, allowWide) {
+    const t = T[lang];
+    const cls = (allowWide && a.wide && cat === "all") ? "art-item wide" : "art-item";
+    return `
+      <div class="${cls}">
+        <div class="art-frame" data-action="modal" data-id="${a.id}">
+          <img data-aid="${a.id}" data-atitle="${a.title[lang]}" alt="${a.title[lang]}" />
+          <button type="button" class="pick-btn" data-action="pick" data-id="${a.id}">${t.pick}</button>
+        </div>
+        <div class="art-title">${a.title[lang]}</div>
+        <div class="art-meta">${a.med[lang]}</div>
+        <div class="art-foot">
+          <span>${a.price[lang]}</span>
+          <button type="button" class="inline-link" data-action="inq-art" data-id="${a.id}">${t.inq_short}</button>
+        </div>
+      </div>`;
+  }
+
+  function render() {
+    const t = T[lang];
+    loadImg(document.getElementById("hero-img-1"), 5, artworks[4].title[lang], null);
+    loadImg(document.getElementById("hero-img-2"), 1, artworks[0].title[lang], null);
+    loadImg(document.getElementById("about-img"), 8, artworks[7].title[lang], null);
+
+    const leadArt = artworks[5];
+    const pairA = artworks[2];
+    const pairB = artworks[6];
+
+    document.getElementById("home-featured-area").innerHTML = `
+      <div class="featured-lead">
+        <div class="featured-lead-img" data-action="modal" data-id="${leadArt.id}">
+          <img data-aid="${leadArt.id}" data-atitle="${leadArt.title[lang]}" alt="${leadArt.title[lang]}" />
+        </div>
+        <div class="featured-lead-meta">
+          <div class="note-line" style="margin-bottom:6px;">${leadArt.catTxt[lang]}</div>
+          <h3>${leadArt.title[lang]}</h3>
+          <div class="art-meta">${leadArt.med[lang]} · ${leadArt.price[lang]}</div>
+          <p>${leadArt.desc[lang]}</p>
+          <button type="button" class="inline-link" data-action="inq-art" data-id="${leadArt.id}">${t.inq_short}</button>
+        </div>
+      </div>
+      <div class="featured-pair">
+        ${cardHTML(pairA, false)}
+        ${cardHTML(pairB, false)}
+      </div>`;
+
+    const list = cat === "all" ? artworks : artworks.filter(a => a.cat === cat);
+    document.getElementById("full-art").innerHTML = list.map(a => cardHTML(a, true)).join("");
+
+    document.querySelectorAll("img[data-aid]").forEach(img => {
+      const btn = img.parentElement.querySelector(".pick-btn");
+      loadImg(img, parseInt(img.dataset.aid, 10), img.dataset.atitle, btn);
+    });
+
+    document.getElementById("home-ledger").innerHTML = services.map((s, i) => `
+      <div class="ledger-row">
+        <div class="ledger-num">${s.num}</div>
+        <div>
+          <div class="ledger-title">${s.title[lang]}</div>
+          <div class="ledger-price">${s.price[lang]}</div>
+        </div>
+        <div class="ledger-desc">${s.desc[lang]}</div>
+        <div class="ledger-action">
+          <button type="button" class="inline-link" data-action="inq-srv" data-idx="${i}">${t.srv_btn}</button>
+        </div>
+      </div>`).join("");
+
+    document.getElementById("ex-list").innerHTML = exhibitions.map((ex, i) => `
+      <div class="ex-row">
+        <div class="ex-status">${ex.status[lang]}</div>
+        <div>
+          <h3>${ex.title[lang]}</h3>
+          <p>${ex.desc[lang]}</p>
+        </div>
+        <div><button type="button" class="inline-link" data-action="inq-ex" data-idx="${i}">${t.ex_btn}</button></div>
+      </div>`).join("");
+  }
+
+  function openDrawer() {
+    document.getElementById("side-drawer").classList.add("open");
+    document.getElementById("drawer-backdrop").classList.add("open");
+    document.getElementById("side-drawer").setAttribute("aria-hidden", "false");
+    document.body.style.overflow = "hidden";
+  }
+
+  function closeDrawer() {
+    document.getElementById("side-drawer").classList.remove("open");
+    document.getElementById("drawer-backdrop").classList.remove("open");
+    document.getElementById("side-drawer").setAttribute("aria-hidden", "true");
+    document.body.style.overflow = "";
+  }
+
+  function setPage(p) {
+    document.querySelectorAll(".page").forEach(el => el.classList.toggle("active", el.id === "page-" + p));
+    document.querySelectorAll(".drawer-link").forEach(el => {
+      el.classList.toggle("active", el.dataset.page === p);
+    });
+    closeDrawer();
+    window.scrollTo({ top: 0 });
+  }
+
+  function setLang(l) {
+    lang = l;
+    document.documentElement.lang = l;
+    document.querySelectorAll(".lang-btn").forEach(b => b.classList.toggle("active", b.dataset.lang === l));
+    document.querySelectorAll("[data-i18n]").forEach(el => {
+      const k = el.getAttribute("data-i18n");
+      if (!T[l][k]) return;
+      if (k === "hero_title") el.innerHTML = T[l][k];
+      else el.textContent = T[l][k];
+    });
+    render();
+    if (modalId !== null) openModal(modalId);
+  }
+
+  function openModal(id) {
+    const a = artworks.find(x => x.id === id);
+    if (!a) return;
+    modalId = id;
+    loadImg(document.getElementById("m-img"), a.id, a.title[lang], null);
+    document.getElementById("m-cat").textContent = a.catTxt[lang];
+    document.getElementById("m-title").textContent = a.title[lang];
+    document.getElementById("m-med").textContent = a.med[lang];
+    document.getElementById("m-price").textContent = a.price[lang];
+    document.getElementById("m-desc").textContent = a.desc[lang];
+    document.getElementById("modal-bg").classList.add("open");
+    document.body.style.overflow = "hidden";
+  }
+
+  function closeModal() {
+    document.getElementById("modal-bg").classList.remove("open");
+    document.body.style.overflow = "";
+    modalId = null;
+  }
+
+  function goInquiry(subject, type) {
+    document.getElementById("c-type").value = type;
+    document.getElementById("c-subj").value = subject;
+    document.getElementById("c-msg").value = lang === "hu"
+      ? `Tisztelt Dora’s Art Gallery! Szeretnék érdeklődni: ${subject}.`
+      : `Dear Dora’s Art Gallery, I would like to inquire about: ${subject}.`;
+    document.getElementById("contact-form").style.display = "block";
+    document.getElementById("success-box").classList.remove("open");
+    setPage("contact");
+  }
+
+  const picker = document.getElementById("file-picker");
+  picker.addEventListener("change", e => {
+    const f = e.target.files[0];
+    if (!f || pickId === null) return;
+    const r = new FileReader();
+    r.onload = ev => {
+      customFiles[pickId] = ev.target.result;
+      try { localStorage.setItem("dag_simple_imgs", JSON.stringify(customFiles)); } catch (err) {}
+      pickId = null;
+      render();
+    };
+    r.readAsDataURL(f);
+    picker.value = "";
+  });
+
+  document.getElementById("app").addEventListener("click", e => {
+    const act = e.target.closest("[data-action]");
+    if (act) {
+      e.preventDefault();
+      e.stopPropagation();
+      const a = act.dataset.action;
+      if (a === "open-drawer") openDrawer();
+      else if (a === "close-drawer") closeDrawer();
+      else if (a === "lang") setLang(act.dataset.lang);
+      else if (a === "filter") {
+        cat = act.dataset.cat;
+        document.querySelectorAll(".filter-btn").forEach(b => b.classList.remove("active"));
+        act.classList.add("active");
+        render();
+      }
+      else if (a === "pick") { pickId = parseInt(act.dataset.id, 10); picker.click(); }
+      else if (a === "modal") openModal(parseInt(act.dataset.id, 10));
+      else if (a === "close-modal") closeModal();
+      else if (a === "inq-art") {
+        const item = artworks.find(x => x.id === parseInt(act.dataset.id, 10));
+        if (item) goInquiry(item.title[lang], "Original Paintings");
+      }
+      else if (a === "modal-inquire") {
+        const item = artworks.find(x => x.id === modalId);
+        closeModal();
+        if (item) goInquiry(item.title[lang], "Original Paintings");
+      }
+      else if (a === "inq-srv") {
+        const s = services[parseInt(act.dataset.idx, 10)];
+        if (s) goInquiry(s.title[lang], s.type);
+      }
+      else if (a === "inq-ex") {
+        const ex = exhibitions[parseInt(act.dataset.idx, 10)];
+        if (ex) goInquiry(ex.title[lang], "Art Exhibitions");
+      }
+      else if (a === "reset-form") {
+        document.getElementById("contact-form").reset();
+        document.getElementById("contact-form").style.display = "block";
+        document.getElementById("success-box").classList.remove("open");
+      }
+      return;
+    }
+
+    const pg = e.target.closest("[data-page]");
+    if (pg) {
+      e.preventDefault();
+      closeModal();
+      setPage(pg.dataset.page);
+      return;
+    }
+
+    if (e.target.id === "modal-bg") closeModal();
+  });
+
+  document.getElementById("contact-form").addEventListener("submit", e => {
+    e.preventDefault();
+    const name = document.getElementById("c-name").value.trim();
+    const email = document.getElementById("c-email").value.trim();
+    const msg = document.getElementById("c-msg").value.trim();
+    const type = document.getElementById("c-type").value;
+    const subj = document.getElementById("c-subj").value.trim();
+
+    let ok = true;
+    const show = (id, v) => { document.getElementById(id).style.display = v ? "block" : "none"; };
+    show("err-name", name.length < 2); if (name.length < 2) ok = false;
+    show("err-email", !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)); if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) ok = false;
+    show("err-msg", msg.length < 5); if (msg.length < 5) ok = false;
+    if (!ok) return;
+
+    document.getElementById("contact-form").style.display = "none";
+    document.getElementById("s-text").textContent = lang === "hu"
+      ? `Kedves ${name}, üzenetét rögzítettük. Hamarosan válaszolunk a(z) ${email} címre.`
+      : `Dear ${name}, your message has been recorded. We will reply to ${email} soon.`;
+    document.getElementById("mailto-btn").href = `mailto:doras.art.gallery@gmail.com?subject=${encodeURIComponent(type + (subj ? " - " + subj : ""))}&body=${encodeURIComponent(name + " (" + email + ")\n\n" + msg)}`;
+    document.getElementById("success-box").classList.add("open");
+  });
+
+  window.addEventListener("keydown", e => {
+    if (e.key === "Escape") {
+      closeModal();
+      closeDrawer();
+    }
+  });
+
+  setLang("hu");
+})();
+</script>
+</body>
+</html>
