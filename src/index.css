@@ -1,16 +1,31 @@
 @import "tailwindcss";
+@custom-variant dark (&:where(.dark, .dark *));
 
 @layer base {
   :root {
     --gallery-bg: #FAF7F2;
-    --gallery-beige: #EFE8DC;
-    --gallery-white: #FFFFFF;
+    --gallery-surface: #FFFFFF;
+    --gallery-surface-alt: #EFE8DC;
     --gallery-ink: #1B1A19;
-    --gallery-muted: #665E57;
+    --gallery-muted: #5C554E;
     --gallery-bordeaux: #8B2628;
+    --gallery-bordeaux-solid: #8B2628;
     --gallery-bordeaux-hover: #6B1B1D;
-    --gallery-gold: #B69148;
+    --gallery-gold: #9A7632;
     --gallery-rule: rgba(27, 26, 25, 0.14);
+  }
+
+  .dark {
+    --gallery-bg: #151413;
+    --gallery-surface: #1D1B1A;
+    --gallery-surface-alt: #262321;
+    --gallery-ink: #F5F0E8;
+    --gallery-muted: #BEB6AC;
+    --gallery-bordeaux: #D46A6C;
+    --gallery-bordeaux-solid: #8B2628;
+    --gallery-bordeaux-hover: #A53432;
+    --gallery-gold: #CFAF6E;
+    --gallery-rule: rgba(245, 240, 232, 0.16);
   }
 
   html {
@@ -27,6 +42,7 @@
     font-size: 15px;
     -webkit-font-smoothing: antialiased;
     overflow-x: hidden;
+    transition: background-color 0.2s ease, color 0.2s ease;
   }
 
   h1, h2, h3, .font-serif-display {

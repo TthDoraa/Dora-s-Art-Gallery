@@ -34,20 +34,19 @@ export const GalleryPage: React.FC<GalleryPageProps> = ({
 
   return (
     <div>
-      <section className="border-b border-[var(--gallery-rule)] bg-[#EFE8DC] py-12 lg:py-14">
+      <section className="border-b border-[var(--gallery-rule)] bg-[var(--gallery-surface-alt)] py-12 lg:py-14">
         <div className="mx-auto max-w-[1180px] px-5 sm:px-8">
-          <h1 className="mb-2.5 font-serif-display text-4xl text-[#1B1A19] sm:text-5xl">
+          <h1 className="mb-2.5 font-serif-display text-4xl text-[var(--gallery-ink)] sm:text-5xl">
             {t.navGallery}
           </h1>
-          <p className="max-w-[640px] text-[15px] text-[#665E57]">
+          <p className="max-w-[640px] text-[15px] text-[var(--gallery-muted)]">
             {t.galLead}
           </p>
         </div>
       </section>
 
-      <section className="border-b border-[var(--gallery-rule)] bg-white py-12 lg:py-16">
+      <section className="border-b border-[var(--gallery-rule)] bg-[var(--gallery-surface)] py-12 lg:py-16">
         <div className="mx-auto max-w-[1180px] px-5 sm:px-8">
-          {/* Interactive filter tabs */}
           <div
             role="tablist"
             aria-label={t.navGallery}
@@ -62,10 +61,10 @@ export const GalleryPage: React.FC<GalleryPageProps> = ({
                   role="tab"
                   aria-selected={isActive}
                   onClick={() => onFilterChange(tab.id)}
-                  className={`shrink-0 whitespace-nowrap border-b-2 pb-1.5 text-[13px] transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#8B2628] ${
+                  className={`shrink-0 whitespace-nowrap border-b-2 pb-1.5 text-[13px] transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[var(--gallery-bordeaux)] ${
                     isActive
-                      ? 'border-[#8B2628] font-medium text-[#8B2628]'
-                      : 'border-transparent text-[#665E57] hover:text-[#1B1A19]'
+                      ? 'border-[var(--gallery-bordeaux)] font-medium text-[var(--gallery-bordeaux)]'
+                      : 'border-transparent text-[var(--gallery-muted)] hover:text-[var(--gallery-ink)]'
                   }`}
                 >
                   {tab.label}
@@ -75,7 +74,7 @@ export const GalleryPage: React.FC<GalleryPageProps> = ({
           </div>
 
           {filteredArtworks.length === 0 ? (
-            <p className="py-12 text-center text-sm text-[#665E57]">
+            <p className="py-12 text-center text-sm text-[var(--gallery-muted)]">
               {t.emptyGallery}
             </p>
           ) : (

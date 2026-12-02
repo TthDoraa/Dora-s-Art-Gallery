@@ -16,19 +16,21 @@ export const Footer: React.FC<FooterProps> = ({ lang, onNavigate }) => {
     { id: 'gallery', label: t.navGallery },
     { id: 'exhibitions', label: t.navExhibitions },
     { id: 'contact', label: t.navContact },
+    { id: 'privacy', label: t.navPrivacy },
+    { id: 'terms', label: t.navTerms },
   ];
 
   return (
-    <footer className="relative z-20 border-t border-[var(--gallery-rule)] bg-white py-11 text-[13.5px] text-[#665E57]">
+    <footer className="relative z-20 border-t border-[var(--gallery-rule)] bg-[var(--gallery-surface)] py-11 text-[13.5px] text-[var(--gallery-muted)] transition-colors duration-200">
       <div className="mx-auto max-w-[1180px] px-5 sm:px-8">
         <div className="flex flex-wrap items-start justify-between gap-7 border-b border-[var(--gallery-rule)] pb-6">
           <div>
-            <strong className="font-serif-display text-2xl font-medium text-[#1B1A19]">
+            <strong className="font-serif-display text-2xl font-medium text-[var(--gallery-ink)]">
               Dora’s Art Gallery
             </strong>
             <div className="mt-1">{t.conAddrV}</div>
             <div className="tabular-nums">
-              doras.art.gallery@gmail.com · 0640450541
+              doras.art.gallery@gmail.com · 0640450541 · 8:00 – 17:00
             </div>
           </div>
 
@@ -41,7 +43,7 @@ export const Footer: React.FC<FooterProps> = ({ lang, onNavigate }) => {
                     e.preventDefault();
                     onNavigate(item.id);
                   }}
-                  className="transition-colors duration-150 hover:text-[#8B2628]"
+                  className="transition-colors duration-150 hover:text-[var(--gallery-bordeaux)]"
                 >
                   {item.label}
                 </a>
@@ -61,7 +63,7 @@ export const Footer: React.FC<FooterProps> = ({ lang, onNavigate }) => {
               href="https://www.instagram.com/Dorasartgallery"
               target="_blank"
               rel="noopener noreferrer"
-              className="underline decoration-[#8B2628]/40 underline-offset-2 hover:text-[#8B2628]"
+              className="underline decoration-[var(--gallery-bordeaux)]/40 underline-offset-2 hover:text-[var(--gallery-bordeaux)]"
             >
               @Dorasartgallery
             </a>{' '}

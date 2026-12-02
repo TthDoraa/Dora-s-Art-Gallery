@@ -74,100 +74,104 @@ export const ContactPage: React.FC<ContactPageProps> = ({
     setSubmitted(false);
   };
 
-  const mailtoHref = `mailto:doras.art.gallery@gmail.com?subject=${encodeURIComponent(
-    `${topic}${subject.trim() ? ` - ${subject.trim()}` : ''}`
-  )}&body=${encodeURIComponent(
-    `${name.trim()} (${email.trim()})\n\n${message.trim()}`
-  )}`;
-
   const successSummary =
     lang === 'hu'
-      ? `Kedves ${name.trim()}, üzenetét rögzítettük. Hamarosan válaszolunk a(z) ${email.trim()} címre.`
-      : `Dear ${name.trim()}, your message has been recorded. We will reply to ${email.trim()} soon.`;
+      ? `Kedves ${name.trim()}, az üzenet ellenőrzése sikeres (demó mód). Valós adat nem került elküldésre vagy tárolásra.`
+      : `Thank you, ${name.trim()}. Your demo message was validated locally; no real data was sent or stored.`;
 
   return (
     <div>
-      <section className="border-b border-[var(--gallery-rule)] bg-[#EFE8DC] py-12 lg:py-14">
+      <section className="border-b border-[var(--gallery-rule)] bg-[var(--gallery-surface-alt)] py-12 lg:py-14">
         <div className="mx-auto max-w-[1180px] px-5 sm:px-8">
-          <h1 className="mb-2.5 font-serif-display text-4xl text-[#1B1A19] sm:text-5xl">
+          <h1 className="mb-2.5 font-serif-display text-4xl text-[var(--gallery-ink)] sm:text-5xl">
             {t.navContact}
           </h1>
-          <p className="max-w-[640px] text-[15px] text-[#665E57]">
+          <p className="max-w-[640px] text-[15px] text-[var(--gallery-muted)]">
             {t.conLead}
           </p>
         </div>
       </section>
 
-      <section className="border-b border-[var(--gallery-rule)] bg-white py-14 lg:py-20">
+      <section className="border-b border-[var(--gallery-rule)] bg-[var(--gallery-surface)] py-14 lg:py-20">
         <div className="mx-auto grid max-w-[1180px] grid-cols-1 items-start gap-12 px-5 sm:px-8 lg:grid-cols-[0.85fr_1.15fr] lg:gap-14">
           <div>
-            <h2 className="mb-2 font-serif-display text-3xl text-[#1B1A19]">
+            <h2 className="mb-2 font-serif-display text-3xl text-[var(--gallery-ink)]">
               Dora’s Art Gallery
             </h2>
-            <p className="text-[15px] text-[#665E57]">{t.conSub}</p>
+            <p className="text-[15px] text-[var(--gallery-muted)]">{t.conSub}</p>
 
             <ul className="mt-6 divide-y divide-[var(--gallery-rule)] border-y border-[var(--gallery-rule)] text-[14.5px]">
               <li className="py-3.5">
-                <span className="mb-0.5 block text-[11px] uppercase tracking-[0.1em] text-[#8B2628]">
+                <span className="mb-0.5 block text-[11px] uppercase tracking-[0.1em] text-[var(--gallery-bordeaux)]">
                   {t.conAddr}
                 </span>
                 <div>{t.conAddrV}</div>
               </li>
               <li className="py-3.5">
-                <span className="mb-0.5 block text-[11px] uppercase tracking-[0.1em] text-[#8B2628]">
+                <span className="mb-0.5 block text-[11px] uppercase tracking-[0.1em] text-[var(--gallery-bordeaux)]">
                   {t.conHours}
                 </span>
                 <div className="tabular-nums">{t.conHoursV}</div>
               </li>
               <li className="py-3.5">
-                <span className="mb-0.5 block text-[11px] uppercase tracking-[0.1em] text-[#8B2628]">
+                <span className="mb-0.5 block text-[11px] uppercase tracking-[0.1em] text-[var(--gallery-bordeaux)]">
                   {t.conEmail}
                 </span>
                 <a
                   href="mailto:doras.art.gallery@gmail.com"
-                  className="hover:text-[#8B2628]"
+                  className="hover:text-[var(--gallery-bordeaux)]"
                 >
                   doras.art.gallery@gmail.com
                 </a>
               </li>
               <li className="py-3.5">
-                <span className="mb-0.5 block text-[11px] uppercase tracking-[0.1em] text-[#8B2628]">
+                <span className="mb-0.5 block text-[11px] uppercase tracking-[0.1em] text-[var(--gallery-bordeaux)]">
                   {t.conPhone}
                 </span>
-                <a href="tel:0640450541" className="tabular-nums hover:text-[#8B2628]">
+                <a
+                  href="tel:0640450541"
+                  className="tabular-nums hover:text-[var(--gallery-bordeaux)]"
+                >
                   0640450541
                 </a>
               </li>
               <li className="py-3.5">
-                <span className="mb-0.5 block text-[11px] uppercase tracking-[0.1em] text-[#8B2628]">
+                <span className="mb-0.5 block text-[11px] uppercase tracking-[0.1em] text-[var(--gallery-bordeaux)]">
                   Instagram
                 </span>
                 <a
                   href="https://www.instagram.com/Dorasartgallery"
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="underline decoration-[#8B2628]/40 underline-offset-2 hover:text-[#8B2628]"
+                  className="underline decoration-[var(--gallery-bordeaux)]/40 underline-offset-2 hover:text-[var(--gallery-bordeaux)]"
                 >
                   @Dorasartgallery
                 </a>
               </li>
               <li className="py-3.5">
-                <span className="mb-0.5 block text-[11px] uppercase tracking-[0.1em] text-[#8B2628]">
+                <span className="mb-0.5 block text-[11px] uppercase tracking-[0.1em] text-[var(--gallery-bordeaux)]">
                   Facebook
                 </span>
-                <div>Dora’s Art Gallery</div>
+                <a
+                  href="https://www.facebook.com"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="underline decoration-[var(--gallery-bordeaux)]/40 underline-offset-2 hover:text-[var(--gallery-bordeaux)]"
+                >
+                  Dora’s Art Gallery
+                </a>
               </li>
             </ul>
           </div>
 
-          <div className="border border-[var(--gallery-rule)] bg-white p-6 sm:p-9">
+          <div className="border border-[var(--gallery-rule)] bg-[var(--gallery-surface)] p-6 sm:p-9">
             {!submitted ? (
               <form onSubmit={handleSubmit} noValidate>
                 <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                   <div className="mb-4">
                     <label
                       htmlFor="c-name"
-                      className="mb-1.5 block text-[13px] font-medium text-[#1B1A19]"
+                      className="mb-1.5 block text-[13px] font-medium text-[var(--gallery-ink)]"
                     >
                       {t.fName}
                     </label>
@@ -176,17 +180,20 @@ export const ContactPage: React.FC<ContactPageProps> = ({
                       type="text"
                       value={name}
                       onChange={(e) => setName(e.target.value)}
-                      className="w-full border border-[var(--gallery-rule)] bg-[#FAF7F2] px-3 py-2.5 text-sm text-[#1B1A19] focus:border-[#8B2628] focus:bg-white focus:outline-none"
+                      required
+                      className="w-full border border-[var(--gallery-rule)] bg-[var(--gallery-bg)] px-3 py-2.5 text-sm text-[var(--gallery-ink)] focus:border-[var(--gallery-bordeaux)] focus:bg-[var(--gallery-surface)] focus:outline-none"
                     />
                     {errors.name && (
-                      <p className="mt-1 text-xs text-[#8B2628]">{errors.name}</p>
+                      <p className="mt-1 text-xs text-[var(--gallery-bordeaux)]">
+                        {errors.name}
+                      </p>
                     )}
                   </div>
 
                   <div className="mb-4">
                     <label
                       htmlFor="c-email"
-                      className="mb-1.5 block text-[13px] font-medium text-[#1B1A19]"
+                      className="mb-1.5 block text-[13px] font-medium text-[var(--gallery-ink)]"
                     >
                       {t.fEmail}
                     </label>
@@ -195,10 +202,13 @@ export const ContactPage: React.FC<ContactPageProps> = ({
                       type="email"
                       value={email}
                       onChange={(e) => setEmail(e.target.value)}
-                      className="w-full border border-[var(--gallery-rule)] bg-[#FAF7F2] px-3 py-2.5 text-sm text-[#1B1A19] focus:border-[#8B2628] focus:bg-white focus:outline-none"
+                      required
+                      className="w-full border border-[var(--gallery-rule)] bg-[var(--gallery-bg)] px-3 py-2.5 text-sm text-[var(--gallery-ink)] focus:border-[var(--gallery-bordeaux)] focus:bg-[var(--gallery-surface)] focus:outline-none"
                     />
                     {errors.email && (
-                      <p className="mt-1 text-xs text-[#8B2628]">{errors.email}</p>
+                      <p className="mt-1 text-xs text-[var(--gallery-bordeaux)]">
+                        {errors.email}
+                      </p>
                     )}
                   </div>
                 </div>
@@ -207,7 +217,7 @@ export const ContactPage: React.FC<ContactPageProps> = ({
                   <div className="mb-4">
                     <label
                       htmlFor="c-type"
-                      className="mb-1.5 block text-[13px] font-medium text-[#1B1A19]"
+                      className="mb-1.5 block text-[13px] font-medium text-[var(--gallery-ink)]"
                     >
                       {t.fType}
                     </label>
@@ -215,7 +225,7 @@ export const ContactPage: React.FC<ContactPageProps> = ({
                       id="c-type"
                       value={topic}
                       onChange={(e) => setTopic(e.target.value as InquiryTopic)}
-                      className="w-full border border-[var(--gallery-rule)] bg-[#FAF7F2] px-3 py-2.5 text-sm text-[#1B1A19] focus:border-[#8B2628] focus:bg-white focus:outline-none"
+                      className="w-full border border-[var(--gallery-rule)] bg-[var(--gallery-bg)] px-3 py-2.5 text-sm text-[var(--gallery-ink)] focus:border-[var(--gallery-bordeaux)] focus:bg-[var(--gallery-surface)] focus:outline-none"
                     >
                       <option value="Original Paintings">{t.opt1}</option>
                       <option value="Art Exhibitions">{t.opt2}</option>
@@ -226,7 +236,7 @@ export const ContactPage: React.FC<ContactPageProps> = ({
                   <div className="mb-4">
                     <label
                       htmlFor="c-subj"
-                      className="mb-1.5 block text-[13px] font-medium text-[#1B1A19]"
+                      className="mb-1.5 block text-[13px] font-medium text-[var(--gallery-ink)]"
                     >
                       {t.fSubj}
                     </label>
@@ -235,7 +245,7 @@ export const ContactPage: React.FC<ContactPageProps> = ({
                       type="text"
                       value={subject}
                       onChange={(e) => setSubject(e.target.value)}
-                      className="w-full border border-[var(--gallery-rule)] bg-[#FAF7F2] px-3 py-2.5 text-sm text-[#1B1A19] focus:border-[#8B2628] focus:bg-white focus:outline-none"
+                      className="w-full border border-[var(--gallery-rule)] bg-[var(--gallery-bg)] px-3 py-2.5 text-sm text-[var(--gallery-ink)] focus:border-[var(--gallery-bordeaux)] focus:bg-[var(--gallery-surface)] focus:outline-none"
                     />
                   </div>
                 </div>
@@ -243,7 +253,7 @@ export const ContactPage: React.FC<ContactPageProps> = ({
                 <div className="mb-5">
                   <label
                     htmlFor="c-msg"
-                    className="mb-1.5 block text-[13px] font-medium text-[#1B1A19]"
+                    className="mb-1.5 block text-[13px] font-medium text-[var(--gallery-ink)]"
                   >
                     {t.fMsg}
                   </label>
@@ -252,44 +262,45 @@ export const ContactPage: React.FC<ContactPageProps> = ({
                     rows={5}
                     value={message}
                     onChange={(e) => setMessage(e.target.value)}
-                    className="w-full resize-y border border-[var(--gallery-rule)] bg-[#FAF7F2] px-3 py-2.5 text-sm text-[#1B1A19] focus:border-[#8B2628] focus:bg-white focus:outline-none"
+                    required
+                    className="w-full resize-y border border-[var(--gallery-rule)] bg-[var(--gallery-bg)] px-3 py-2.5 text-sm text-[var(--gallery-ink)] focus:border-[var(--gallery-bordeaux)] focus:bg-[var(--gallery-surface)] focus:outline-none"
                   />
                   {errors.message && (
-                    <p className="mt-1 text-xs text-[#8B2628]">{errors.message}</p>
+                    <p className="mt-1 text-xs text-[var(--gallery-bordeaux)]">
+                      {errors.message}
+                    </p>
                   )}
                 </div>
 
                 <button
                   type="submit"
-                  className="w-full border border-[#8B2628] bg-[#8B2628] px-6 py-3 text-xs font-medium uppercase tracking-[0.08em] text-white transition-colors duration-150 hover:border-[#6B1B1D] hover:bg-[#6B1B1D] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#8B2628]"
+                  className="w-full border border-[var(--gallery-bordeaux-solid)] bg-[var(--gallery-bordeaux-solid)] px-6 py-3 text-xs font-medium uppercase tracking-[0.08em] text-white transition-colors duration-150 hover:border-[var(--gallery-bordeaux-hover)] hover:bg-[var(--gallery-bordeaux-hover)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--gallery-bordeaux)]"
                 >
                   {t.fSend}
                 </button>
               </form>
             ) : (
-              <div className="border border-[#8B2628] bg-[#EFE8DC] p-7">
-                <div className="mb-2 flex items-center gap-2 text-[#8B2628]">
+              <div
+                role="status"
+                aria-live="polite"
+                className="border border-[var(--gallery-bordeaux)] bg-[var(--gallery-surface-alt)] p-7"
+              >
+                <div className="mb-2 flex items-center gap-2 text-[var(--gallery-bordeaux)]">
                   <CheckCircle2 className="h-5 w-5" aria-hidden="true" />
-                  <h3 className="font-serif-display text-2xl text-[#1B1A19]">
+                  <h3 className="font-serif-display text-2xl text-[var(--gallery-ink)]">
                     {t.sTitle}
                   </h3>
                 </div>
-                <p className="mb-5 text-sm text-[#665E57]">{successSummary}</p>
-                <div className="flex flex-wrap gap-3">
-                  <a
-                    href={mailtoHref}
-                    className="border border-[#8B2628] bg-[#8B2628] px-5 py-2.5 text-xs font-medium uppercase tracking-[0.08em] text-white transition-colors hover:bg-[#6B1B1D]"
-                  >
-                    {t.sMail}
-                  </a>
-                  <button
-                    type="button"
-                    onClick={handleReset}
-                    className="border border-[#1B1A19] bg-transparent px-5 py-2.5 text-xs font-medium uppercase tracking-[0.08em] text-[#1B1A19] transition-colors hover:bg-[#1B1A19] hover:text-white"
-                  >
-                    {t.sNew}
-                  </button>
-                </div>
+                <p className="mb-5 text-sm text-[var(--gallery-muted)]">
+                  {successSummary}
+                </p>
+                <button
+                  type="button"
+                  onClick={handleReset}
+                  className="border border-[var(--gallery-ink)] bg-transparent px-5 py-2.5 text-xs font-medium uppercase tracking-[0.08em] text-[var(--gallery-ink)] transition-colors hover:bg-[var(--gallery-ink)] hover:text-[var(--gallery-bg)]"
+                >
+                  {t.sNew}
+                </button>
               </div>
             )}
           </div>

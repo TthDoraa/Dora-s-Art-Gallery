@@ -1,6 +1,15 @@
 export type Language = 'hu' | 'en';
 
-export type PageId = 'home' | 'about' | 'gallery' | 'exhibitions' | 'contact';
+export type ThemeMode = 'light' | 'dark';
+
+export type PageId =
+  | 'home'
+  | 'about'
+  | 'gallery'
+  | 'exhibitions'
+  | 'contact'
+  | 'privacy'
+  | 'terms';
 
 export type CategoryFilter = 'all' | 'stilllife' | 'figurative' | 'series';
 

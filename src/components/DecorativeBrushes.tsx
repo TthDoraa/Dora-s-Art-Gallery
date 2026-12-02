@@ -16,38 +16,44 @@ export const DoraLogoSvg: React.FC<{ className?: string }> = ({ className = 'h-1
       fontWeight="500"
       fontSize="38"
       letterSpacing="1"
-      fill="#A53432"
+      className="fill-[#A53432] dark:fill-[#D96B6D]"
     >
       Dora&apos;s Art Gallery
     </text>
     <path
       d="M 69 78 C 85 52, 134 48, 174 58 C 214 68, 212 96, 176 118 C 142 138, 92 146, 65 130 C 78 135, 118 134, 152 114 C 186 94, 192 72, 162 64 C 132 56, 86 64, 69 78 Z"
-      fill="#A53432"
+      className="fill-[#A53432] dark:fill-[#D96B6D]"
     />
-    <path d="M 129 56 L 82 126 L 88 128 L 136 58 Z" fill="#A53432" />
+    <path
+      d="M 129 56 L 82 126 L 88 128 L 136 58 Z"
+      className="fill-[#A53432] dark:fill-[#D96B6D]"
+    />
     <path
       d="M 162 56 L 106 130 L 113 132 L 158 69 L 146 139 C 145 145, 151 148, 154 142 L 166 59 C 167 55, 164 54, 162 56 Z"
-      fill="#A53432"
+      className="fill-[#A53432] dark:fill-[#D96B6D]"
     />
     <path
       d="M 111 77 C 132 79, 141 97, 142 134 C 137 104, 128 84, 108 82 Z"
-      fill="#A53432"
+      className="fill-[#A53432] dark:fill-[#D96B6D]"
     />
     <path
       d="M 211 106 C 194 114, 168 132, 154 156 C 141 178, 151 193, 174 189 C 177 183, 184 166, 190 150 L 207 150 L 209 144 L 184 144 C 179 158, 174 173, 171 180 C 160 183, 154 174, 163 158 C 175 137, 197 121, 211 106 Z"
-      fill="#A53432"
+      className="fill-[#A53432] dark:fill-[#D96B6D]"
     />
-    <path d="M 149 169 L 143 189 L 150 187 L 155 170 Z" fill="#A53432" />
+    <path
+      d="M 149 169 L 143 189 L 150 187 L 155 170 Z"
+      className="fill-[#A53432] dark:fill-[#D96B6D]"
+    />
   </svg>
 );
 
 export const EdgeBrushDecorations: React.FC = () => (
   <>
     <div
-      className="pointer-events-none fixed left-0 top-20 bottom-0 z-10 hidden sm:block w-[clamp(24px,6vw,124px)] overflow-hidden opacity-60 lg:opacity-100"
+      className="pointer-events-none fixed left-0 top-20 bottom-0 z-10 hidden w-[clamp(24px,6vw,124px)] overflow-hidden opacity-60 sm:block lg:opacity-100 dark:opacity-70"
       aria-hidden="true"
     >
-      <svg viewBox="0 0 130 1000" preserveAspectRatio="none" className="h-full w-full block">
+      <svg viewBox="0 0 130 1000" preserveAspectRatio="none" className="block h-full w-full">
         <defs>
           <filter id="brush-tex-l" x="-15%" y="-5%" width="145%" height="110%">
             <feTurbulence type="fractalNoise" baseFrequency="0.032 0.075" numOctaves={3} seed={4} result="noise" />
@@ -71,10 +77,10 @@ export const EdgeBrushDecorations: React.FC = () => (
     </div>
 
     <div
-      className="pointer-events-none fixed right-0 top-20 bottom-0 z-10 hidden sm:block w-[clamp(24px,6vw,124px)] overflow-hidden opacity-60 lg:opacity-100"
+      className="pointer-events-none fixed right-0 top-20 bottom-0 z-10 hidden w-[clamp(24px,6vw,124px)] overflow-hidden opacity-60 sm:block lg:opacity-100 dark:opacity-70"
       aria-hidden="true"
     >
-      <svg viewBox="0 0 130 1000" preserveAspectRatio="none" className="h-full w-full block">
+      <svg viewBox="0 0 130 1000" preserveAspectRatio="none" className="block h-full w-full">
         <defs>
           <filter id="brush-tex-r" x="-25%" y="-5%" width="145%" height="110%">
             <feTurbulence type="fractalNoise" baseFrequency="0.032 0.075" numOctaves={3} seed={11} result="noise" />

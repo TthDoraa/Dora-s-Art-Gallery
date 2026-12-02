@@ -13,6 +13,8 @@ import { Footer } from './components/Footer';
 import { GalleryPage } from './components/GalleryPage';
 import { Header } from './components/Header';
 import { HomePage } from './components/HomePage';
+import { LegalPage } from './components/LegalPage';
+import { Preloader } from './components/Preloader';
 import { ARTWORKS } from './data/galleryData';
 import {
   Artwork,
@@ -22,10 +24,12 @@ import {
   Language,
   PageId,
   ServiceItem,
+  ThemeMode,
 } from './types/gallery';
 
 export default function App() {
-  const [lang, setLang] = useState<Language>('hu');
+  const [lang, setLang] = useState<Language>('en');
+  const [theme, setTheme] = useState<ThemeMode>('light');
   const [activePage, setActivePage] = useState<PageId>('home');
   const [activeFilter, setActiveFilter] = useState<CategoryFilter>('all');
   const [modalArtwork, setModalArtwork] = useState<Artwork | null>(null);
@@ -39,10 +43,18 @@ export default function App() {
     document.documentElement.lang = lang;
   }, [lang]);
 
+  useEffect(() => {
+    document.documentElement.classList.toggle('dark', theme === 'dark');
+  }, [theme]);
+
   const navigateTo = (page: PageId) => {
     setModalArtwork(null);
     setActivePage(page);
     window.scrollTo({ top: 0, behavior: 'smooth' });
+  };
+
+  const toggleTheme = () => {
+    setTheme((prev) => (prev === 'light' ? 'dark' : 'light'));
   };
 
   const launchInquiry = (topic: InquiryTopic, subject: string) => {
@@ -85,14 +97,17 @@ export default function App() {
   };
 
   return (
-    <div className="relative min-h-screen bg-[#FAF7F2] text-[#1B1A19]">
+    <div className="relative min-h-screen bg-[var(--gallery-bg)] text-[var(--gallery-ink)] transition-colors duration-200">
+      <Preloader />
       <EdgeBrushDecorations />
 
       <Header
         lang={lang}
+        theme={theme}
         activePage={activePage}
         onNavigate={navigateTo}
         onChangeLang={setLang}
+        onToggleTheme={toggleTheme}
         onQuickInquiry={handleQuickInquiry}
       />
 
@@ -141,6 +156,10 @@ export default function App() {
             prefillMessage={prefillMessage}
             prefillNonce={prefillNonce}
           />
+        )}
+
+        {(activePage === 'privacy' || activePage === 'terms') && (
+          <LegalPage lang={lang} type={activePage} />
         )}
       </main>
 
