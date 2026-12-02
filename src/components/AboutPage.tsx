@@ -22,7 +22,7 @@ export const AboutPage: React.FC<AboutPageProps> = ({
     { label: t.coFounder, value: 'Tóth Enikő Dóra', tabular: false },
     { label: t.coDate, value: '2026.11.24', tabular: true },
     { label: t.coTax, value: 'HU2026112413', tabular: true },
-    { label: t.coWeb, value: 'd.Agallery.com', tabular: false },
+    { label: t.coWeb, value: 'dorasartgaallery.vercel.app', tabular: false },
   ];
 
   const pillars = [

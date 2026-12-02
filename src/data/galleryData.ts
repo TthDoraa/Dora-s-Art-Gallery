@@ -466,7 +466,7 @@ export const TRANSLATIONS: Record<
       'Fictional corporate details, sample terms, and educational disclaimer for Dora’s Art Gallery.',
     termsH1: '1. Corporate Information (Fictional Demo)',
     termsP1:
-      'Official name: Dora’s Art Gallery · Legal structure: Sole Proprietorship · Founder: Tóth Enikő Dóra · Founding date: 2026.11.24 · Address: Hungary, 6800 Hódmezővásárhely, Petőfi street 6 · Registration / Tax ID: HU2026112413 · Website: d.Agallery.com · Email: doras.art.gallery@gmail.com · Mock Phone: 0640450541.',
+      'Official name: Dora’s Art Gallery · Legal structure: Sole Proprietorship · Founder: Tóth Enikő Dóra · Founding date: 2026.11.24 · Address: Hungary, 6800 Hódmezővásárhely, Petőfi street 6 · Registration / Tax ID: HU2026112413 · Website: dorasartgaallery.vercel.app · Email: doras.art.gallery@gmail.com · Mock Phone: 0640450541.',
     termsH2: '2. Sample Offerings & Terms',
     termsP2:
       'Original paintings are priced individually based on size, technique, and artist. Art exhibitions are held either with free entry or as ticket-based events. Custom artwork commissions are quoted individually according to customer specifications.',
@@ -591,7 +591,7 @@ export const TRANSLATIONS: Record<
       'Kitalált vállalati adatok, minta feltételek és oktatási nyilatkozat a Dora’s Art Gallery számára.',
     termsH1: '1. Vállalati adatok (Kitalált demó)',
     termsP1:
-      'Hivatalos név: Dora’s Art Gallery · Vállalkozási forma: Egyéni vállalkozás · Alapító: Tóth Enikő Dóra · Alapítás dátuma: 2026.11.24 · Cím: 6800 Hódmezővásárhely, Petőfi utca 6. · Nyilvántartási / Adószám: HU2026112413 · Weboldal: d.Agallery.com · E-mail: doras.art.gallery@gmail.com · Demó telefon: 0640450541.',
+      'Hivatalos név: Dora’s Art Gallery · Vállalkozási forma: Egyéni vállalkozás · Alapító: Tóth Enikő Dóra · Alapítás dátuma: 2026.11.24 · Cím: 6800 Hódmezővásárhely, Petőfi utca 6. · Nyilvántartási / Adószám: HU2026112413 · Weboldal: dorasartgaallery.vercel.app · E-mail: doras.art.gallery@gmail.com · Demó telefon: 0640450541.',
     termsH2: '2. Minta szolgáltatások és feltételek',
     termsP2:
       'Az eredeti festmények ára a mérettől, technikától és az alkotótól függ. A művészeti kiállítások ingyenes belépéssel vagy jegyes rendezvényként kerülnek megrendezésre. Az egyedi műalkotások árazása személyre szabott árajánlat alapján történik.',

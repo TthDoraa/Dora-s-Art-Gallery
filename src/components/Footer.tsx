@@ -67,7 +67,7 @@ export const Footer: React.FC<FooterProps> = ({ lang, onNavigate }) => {
             >
               @Dorasartgallery
             </a>{' '}
-            · Facebook: Dora’s Art Gallery · d.Agallery.com
+            · Facebook: Dora’s Art Gallery · dorasartgaallery.vercel.app
           </span>
         </div>
       </div>

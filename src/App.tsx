@@ -157,7 +157,7 @@ export default function App() {
 
   return (
     <div className="relative min-h-screen bg-[var(--gallery-bg)] text-[var(--gallery-ink)] transition-colors duration-200">
-      <Preloader />
+      <Preloader theme={theme} />
       <EdgeBrushDecorations />
 
       <Header

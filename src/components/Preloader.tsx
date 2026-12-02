@@ -1,15 +1,35 @@
 import React, { useEffect, useRef, useState } from 'react';
+import { ThemeMode } from '../types/gallery';
 
-export const Preloader: React.FC = () => {
+interface StrokeTiming {
+  ref: React.RefObject<SVGPathElement | null>;
+  start: number;
+  duration: number;
+}
+
+interface PreloaderProps {
+  theme: ThemeMode;
+}
+
+export const Preloader: React.FC<PreloaderProps> = ({ theme }) => {
   const [hidden, setHidden] = useState(false);
   const [fading, setFading] = useState(false);
   const [showTitle, setShowTitle] = useState(false);
 
-  const curlyRef = useRef<SVGPathElement | null>(null);
-  const brushMainRef = useRef<SVGPathElement | null>(null);
-  const brushCoreRef = useRef<SVGPathElement | null>(null);
-  const brushBristleRef = useRef<SVGPathElement | null>(null);
-  const brushToolRef = useRef<SVGGElement | null>(null);
+  const leadLineRef = useRef<SVGPathElement | null>(null);
+  const sigCrossbarRef = useRef<SVGPathElement | null>(null);
+  const sigTStemRef = useRef<SVGPathElement | null>(null);
+  const sigShortTRef = useRef<SVGPathElement | null>(null);
+  const sigHRef = useRef<SVGPathElement | null>(null);
+  const sigERef = useRef<SVGPathElement | null>(null);
+  const sigLoopRef = useRef<SVGPathElement | null>(null);
+  const sigTailRef = useRef<SVGPathElement | null>(null);
+
+  const brushUnderlineRef = useRef<SVGPathElement | null>(null);
+
+  const isDark = theme === 'dark';
+  const inkColor = isDark ? '#FFFFFF' : '#161412';
+  const accentColor = isDark ? '#C94A4D' : '#8B2628';
 
   useEffect(() => {
     const prefersReduced =
@@ -21,32 +41,38 @@ export const Preloader: React.FC = () => {
       return;
     }
 
-    const curly = curlyRef.current;
-    const brushMain = brushMainRef.current;
-    const brushCore = brushCoreRef.current;
-    const brushBristle = brushBristleRef.current;
-    const brushTool = brushToolRef.current;
+    const strokes: StrokeTiming[] = [
+      { ref: sigCrossbarRef, start: 340, duration: 420 },
+      { ref: sigTStemRef, start: 720, duration: 300 },
+      { ref: sigShortTRef, start: 980, duration: 200 },
+      { ref: sigHRef, start: 1140, duration: 340 },
+      { ref: sigERef, start: 1440, duration: 340 },
+      { ref: sigLoopRef, start: 1740, duration: 500 },
+      { ref: sigTailRef, start: 2200, duration: 340 },
+    ];
 
-    const lenCurly = curly ? curly.getTotalLength() : 420;
-    const lenB1 = brushMain ? brushMain.getTotalLength() : 300;
-    const lenB2 = brushCore ? brushCore.getTotalLength() : 290;
-    const lenB3 = brushBristle ? brushBristle.getTotalLength() : 290;
+    const leadLine = leadLineRef.current;
+    const lenLead = leadLine ? leadLine.getTotalLength() : 80;
+    if (leadLine) {
+      leadLine.style.strokeDasharray = `${lenLead}`;
+      leadLine.style.strokeDashoffset = `${lenLead}`;
+    }
 
-    if (curly) {
-      curly.style.strokeDasharray = `${lenCurly}`;
-      curly.style.strokeDashoffset = `${lenCurly}`;
-    }
-    if (brushMain) {
-      brushMain.style.strokeDasharray = `${lenB1}`;
-      brushMain.style.strokeDashoffset = `${lenB1}`;
-    }
-    if (brushCore) {
-      brushCore.style.strokeDasharray = `${lenB2}`;
-      brushCore.style.strokeDashoffset = `${lenB2}`;
-    }
-    if (brushBristle) {
-      brushBristle.style.strokeDasharray = `${lenB3}`;
-      brushBristle.style.strokeDashoffset = `${lenB3}`;
+    const strokeLengths = strokes.map((s) => {
+      const el = s.ref.current;
+      const len = el ? el.getTotalLength() : 100;
+      if (el) {
+        el.style.strokeDasharray = `${len}`;
+        el.style.strokeDashoffset = `${len}`;
+      }
+      return len;
+    });
+
+    const brushUnderline = brushUnderlineRef.current;
+    const lenBrush = brushUnderline ? brushUnderline.getTotalLength() : 200;
+    if (brushUnderline) {
+      brushUnderline.style.strokeDasharray = `${lenBrush}`;
+      brushUnderline.style.strokeDashoffset = `${lenBrush}`;
     }
 
     const easeOutCubic = (t: number) => 1 - Math.pow(1 - t, 3);
@@ -61,48 +87,44 @@ export const Preloader: React.FC = () => {
     const tick = (now: number) => {
       const elapsed = now - start;
 
-      const pCurly = Math.min(1, Math.max(0, elapsed / 680));
-      if (curly) {
-        curly.style.strokeDashoffset = `${lenCurly * (1 - easeOutCubic(pCurly))}`;
+      // 1. Lead-in white (dark mode) or black (light mode) line draws from left into signature start, then fades softly
+      if (leadLine) {
+        const pIn = Math.min(1, Math.max(0, elapsed / 380));
+        leadLine.style.strokeDashoffset = `${lenLead * (1 - easeOutCubic(pIn))}`;
+        if (elapsed > 680) {
+          const fadeOut = Math.min(1, (elapsed - 680) / 620);
+          leadLine.style.opacity = String(0.95 * (1 - fadeOut));
+        } else {
+          leadLine.style.opacity = '0.95';
+        }
       }
 
-      const pBrush = Math.min(1, Math.max(0, (elapsed - 460) / 1000));
-      const eBrush = easeInOut(pBrush);
+      // 2. Signature strokes trace out sequentially (~2.54s)
+      strokes.forEach((s, idx) => {
+        const el = s.ref.current;
+        if (!el) return;
+        const raw = Math.min(1, Math.max(0, (elapsed - s.start) / s.duration));
+        const eased = easeOutCubic(raw);
+        el.style.strokeDashoffset = `${strokeLengths[idx] * (1 - eased)}`;
+      });
 
-      if (brushMain) {
-        brushMain.style.strokeDashoffset = `${lenB1 * (1 - eBrush)}`;
-      }
-      if (brushCore) {
-        brushCore.style.strokeDashoffset = `${lenB2 * (1 - Math.min(1, eBrush * 1.02))}`;
-      }
-      if (brushBristle) {
-        brushBristle.style.strokeDashoffset = `${lenB3 * (1 - Math.max(0, eBrush * 0.98))}`;
-      }
-
-      if (brushTool && brushMain) {
-        const pt = brushMain.getPointAtLength(eBrush * lenB1);
-        const ptAhead = brushMain.getPointAtLength(Math.min(lenB1, eBrush * lenB1 + 4));
-        const angle = Math.atan2(ptAhead.y - pt.y, ptAhead.x - pt.x) * (180 / Math.PI);
-        const lift = elapsed > 1460 ? Math.min(1, (elapsed - 1460) / 220) : 0;
-        const x = pt.x + lift * 14;
-        const y = pt.y - lift * 18;
-        brushTool.setAttribute(
-          'transform',
-          `translate(${x.toFixed(1)}, ${y.toFixed(1)}) rotate(${(angle - 4 - lift * 8).toFixed(1)})`
-        );
-        brushTool.style.opacity = String(1 - lift);
+      // 3. Subtle bordeaux brush stroke sweeps beneath as signature finishes
+      if (brushUnderline) {
+        const pBrush = Math.min(1, Math.max(0, (elapsed - 1650) / 870));
+        brushUnderline.style.strokeDashoffset = `${lenBrush * (1 - easeInOut(pBrush))}`;
       }
 
-      if (!titleShown && elapsed > 920) {
+      if (!titleShown && elapsed > 1700) {
         titleShown = true;
         setShowTitle(true);
       }
 
-      if (elapsed < 1950) {
+      // Total duration: 2650ms active + 350ms fade = 3.0 seconds
+      if (elapsed < 2650) {
         rafId = requestAnimationFrame(tick);
       } else {
         setFading(true);
-        timerId = window.setTimeout(() => setHidden(true), 420);
+        timerId = window.setTimeout(() => setHidden(true), 350);
       }
     };
 
@@ -118,13 +140,13 @@ export const Preloader: React.FC = () => {
   return (
     <div
       aria-hidden="true"
-      className={`fixed inset-0 z-[100] flex flex-col items-center justify-center bg-[var(--gallery-bg)] p-6 transition-opacity duration-400 ${
-        fading ? 'pointer-events-none opacity-0' : 'opacity-100'
-      }`}
+      className={`fixed inset-0 z-[100] flex flex-col items-center justify-center p-6 transition-opacity duration-350 ${
+        isDark ? 'bg-[#151413]' : 'bg-[#FAF7F2]'
+      } ${fading ? 'pointer-events-none opacity-0' : 'opacity-100'}`}
     >
       <svg
         className="h-auto w-[360px] max-w-[86vw] overflow-visible"
-        viewBox="0 0 380 148"
+        viewBox="0 0 380 172"
         fill="none"
         xmlns="http://www.w3.org/2000/svg"
       >
@@ -140,77 +162,99 @@ export const Preloader: React.FC = () => {
             <feDisplacementMap
               in="SourceGraphic"
               in2="noise"
-              scale={4.5}
+              scale={3.5}
               xChannelSelector="R"
               yChannelSelector="G"
             />
           </filter>
         </defs>
 
-        <path
-          ref={curlyRef}
-          d="M 28 98 C 56 58, 98 48, 92 82 C 86 112, 50 104, 74 74 C 102 40, 178 112, 246 72 C 284 50, 306 94, 348 66"
-          stroke="#36312E"
-          className="dark:stroke-[#BEB6AC]"
-          strokeWidth="1.35"
-          strokeLinecap="round"
-          opacity="0.72"
-          fill="none"
-        />
-
+        {/* Subtle bordeaux painterly underline beneath signature */}
         <g filter="url(#loader-tex)">
           <path
-            ref={brushMainRef}
-            d="M 38 84 C 118 68, 224 62, 336 68"
-            stroke="#8B2628"
-            strokeWidth="17"
+            ref={brushUnderlineRef}
+            d="M 102 154 C 164 149, 226 147, 282 151"
+            stroke={accentColor}
+            strokeWidth="7"
             strokeLinecap="round"
-            opacity="0.92"
-            fill="none"
-          />
-          <path
-            ref={brushCoreRef}
-            d="M 46 82 C 126 67, 226 63, 330 67"
-            stroke="#6B1B1D"
-            strokeWidth="8"
-            strokeLinecap="round"
-            opacity="0.82"
-            fill="none"
-          />
-          <path
-            ref={brushBristleRef}
-            d="M 42 91 C 124 76, 228 70, 324 74"
-            stroke="#A53432"
-            strokeWidth="4"
-            strokeLinecap="round"
-            opacity="0.72"
+            opacity="0.78"
             fill="none"
           />
         </g>
 
-        <g ref={brushToolRef} transform="translate(38, 84)">
-          <path d="M 0 0 C 2 -7, 7 -14, 15 -20 L 23 -12 C 16 -4, 8 -1, 0 0 Z" fill="#5A1416" />
-          <path d="M 1 -1 C 4 -6, 9 -10, 15 -15 L 18 -11 C 12 -6, 7 -3, 1 -1 Z" fill="#8B2628" />
-          <path d="M 12 -18 L 19 -11 L 23 -14 L 16 -21 Z" fill="#3B2E2A" opacity="0.55" />
-          <polygon points="15,-21 22,-14 36,-27 29,-34" fill="#B69148" />
-          <line x1="19" y1="-25" x2="26" y2="-18" stroke="#E7CE99" strokeWidth="1.2" />
-          <line x1="24" y1="-29" x2="31" y2="-22" stroke="#6E521C" strokeWidth="1" />
-          <path d="M 29 -34 L 36 -27 L 90 -78 C 94 -82, 88 -88, 83 -84 Z" fill="#2A211D" />
-          <path d="M 33 -32 L 85 -81" stroke="#5E4A40" strokeWidth="1.3" strokeLinecap="round" />
+        {/* Lead-in line from which the signature emerges (bright white in dark mode, deep black in light mode) */}
+        <path
+          ref={leadLineRef}
+          d="M 38 116 Q 76 116 113 116"
+          stroke={inkColor}
+          strokeWidth="2.1"
+          strokeLinecap="round"
+          fill="none"
+        />
+
+        {/* Artist signature strokes (Tóth E. Dóra) */}
+        <g
+          stroke={inkColor}
+          strokeLinecap="round"
+          strokeLinejoin="round"
+          fill="none"
+        >
+          {/* Long diagonal crossbar of T */}
+          <path
+            ref={sigCrossbarRef}
+            d="M 113 116 Q 182 67 252 21"
+            strokeWidth="2.3"
+          />
+          {/* Vertical stem of T */}
+          <path
+            ref={sigTStemRef}
+            d="M 163 82 Q 158 112 154 143"
+            strokeWidth="2.1"
+          />
+          {/* Short 't' stem */}
+          <path
+            ref={sigShortTRef}
+            d="M 167 91 L 163 129"
+            strokeWidth="1.9"
+          />
+          {/* 'h' stem, arch, and rising flourish */}
+          <path
+            ref={sigHRef}
+            d="M 175 88 L 168 128 C 171 119, 175 114, 177 115 C 179 116, 177 123, 177 126 C 186 117, 197 107, 208 96"
+            strokeWidth="1.95"
+          />
+          {/* Script 'E' */}
+          <path
+            ref={sigERef}
+            d="M 208 67 C 199 68, 194 76, 195 83 C 196 86, 201 86, 203 87 C 197 92, 185 107, 173 127"
+            strokeWidth="2"
+          />
+          {/* Sweeping diagonal loop */}
+          <path
+            ref={sigLoopRef}
+            d="M 161 142 C 182 121, 212 96, 235 78 C 216 95, 195 112, 178 128 C 202 108, 229 88, 245 81 C 253 78, 252 88, 246 95 C 234 107, 212 119, 196 127"
+            strokeWidth="1.95"
+          />
+          {/* Trailing 'or' flourish */}
+          <path
+            ref={sigTailRef}
+            d="M 229 111 C 223 111, 218 117, 221 121 C 224 124, 231 120, 233 114 C 234 111, 230 110, 229 111 C 234 108, 240 105, 243 106 C 245 107, 237 115, 236 118 C 236 120, 250 118, 267 116"
+            strokeWidth="1.95"
+          />
         </g>
       </svg>
 
       <div
-        className={`mt-1 font-serif-display text-[29px] font-medium tracking-[0.04em] text-[var(--gallery-bordeaux)] transition-opacity duration-500 ${
-          showTitle ? 'opacity-100' : 'opacity-0'
-        }`}
+        className={`mt-2 font-serif-display text-[29px] font-medium tracking-[0.04em] transition-opacity duration-500 ${
+          isDark ? 'text-[#D46A6C]' : 'text-[#8B2628]'
+        } ${showTitle ? 'opacity-100' : 'opacity-0'}`}
       >
         Dora’s Art Gallery
       </div>
       <div
-        className={`mt-1 text-[11px] uppercase tracking-[0.2em] text-[var(--gallery-muted)] transition-opacity delay-100 duration-500 ${
-          showTitle ? 'opacity-100' : 'opacity-0'
-        }`}
+        className={`mt-1 text-[11px] uppercase tracking-[0.2em] transition-opacity delay-100 duration-500 ${
+          isDark ? 'text-[#BEB6AC]' : 'text-[#5C554E]'
+        } ${showTitle ? 'opacity-100' : 'opacity-0'}`}
       >
         Hódmezővásárhely
       </div>
