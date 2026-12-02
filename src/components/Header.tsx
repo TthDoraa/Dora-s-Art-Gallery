@@ -128,14 +128,18 @@ export const Header: React.FC<HeaderProps> = ({
             </button>
 
             <div
-              className="flex items-center gap-1.5 text-xs tracking-wide"
+              className="notranslate flex items-center gap-1.5 text-xs tracking-wide"
               role="group"
               aria-label="Language"
+              translate="no"
             >
               <button
                 type="button"
+                lang="en"
+                translate="no"
+                aria-label="English"
                 onClick={() => onChangeLang('en')}
-                className={`min-h-[36px] px-1.5 font-medium transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-[var(--gallery-bordeaux)] ${
+                className={`notranslate min-h-[36px] px-1.5 font-medium transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-[var(--gallery-bordeaux)] ${
                   lang === 'en'
                     ? 'border-b border-[var(--gallery-bordeaux)] text-[var(--gallery-bordeaux)]'
                     : 'text-[var(--gallery-muted)] hover:text-[var(--gallery-ink)]'
@@ -148,8 +152,11 @@ export const Header: React.FC<HeaderProps> = ({
               </span>
               <button
                 type="button"
+                lang="hu"
+                translate="no"
+                aria-label="Magyar"
                 onClick={() => onChangeLang('hu')}
-                className={`min-h-[36px] px-1.5 font-medium transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-[var(--gallery-bordeaux)] ${
+                className={`notranslate min-h-[36px] px-1.5 font-medium transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-[var(--gallery-bordeaux)] ${
                   lang === 'hu'
                     ? 'border-b border-[var(--gallery-bordeaux)] text-[var(--gallery-bordeaux)]'
                     : 'text-[var(--gallery-muted)] hover:text-[var(--gallery-ink)]'
