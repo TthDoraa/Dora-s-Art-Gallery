@@ -221,24 +221,6 @@ export const TEAM_MEMBERS: TeamMember[] = [
       en: 'Guides the artistic direction of the gallery and creates original pastel, oil pastel, and charcoal works as well as bespoke commissions.',
     },
   },
-  {
-    num: '02',
-    name: 'Kiss Barnabás',
-    role: { hu: 'Kurátor és kiállításszervező', en: 'Curator & Exhibition Coordinator' },
-    bio: {
-      hu: 'A szezonális kiállítások megszervezéséért, a vendégalkotók koordinálásáért és a galériás eseményekért felel.',
-      en: 'Organizes seasonal exhibitions, coordinates visiting artists, and curates welcoming gallery events for guests.',
-    },
-  },
-  {
-    num: '03',
-    name: 'Nagy Eszter',
-    role: { hu: 'Ügyfélkapcsolat és egyedi rendelések', en: 'Collector Relations & Custom Orders' },
-    bio: {
-      hu: 'Segíti a látogatókat a műalkotásokkal kapcsolatos kérdésekben, keretezési tanácsadásban és egyedi árajánlatok készítésében.',
-      en: 'Assists visitors with artwork inquiries, framing advice, and individual quotations for custom-made paintings.',
-    },
-  },
 ];
 
 export const TRANSLATIONS: Record<
@@ -408,7 +390,7 @@ export const TRANSLATIONS: Record<
     mvv3T: 'Values',
     mvv3D:
       'Authenticity, unhurried craftsmanship, respect for materials, and welcoming personal dialogue with every guest.',
-    teamHeading: 'Our Team (Fictional Roles)',
+    teamHeading: 'Our Team',
     galLead:
       'Available works and portfolio references. Click any artwork to view details or send an inquiry.',
     catAll: 'All (8)',
@@ -533,7 +515,7 @@ export const TRANSLATIONS: Record<
     mvv3T: 'Értékek',
     mvv3D:
       'Hitelesség, elmélyült kézműves munka, az anyagok tisztelete és nyitott, személyes párbeszéd minden vendéggel.',
-    teamHeading: 'Csapatunk (Kitalált szerepkörök)',
+    teamHeading: 'Csapatunk',
     galLead:
       'Eladó és referencia művek. Kattintson bármelyik képre a nagyításhoz vagy az érdeklődéshez.',
     catAll: 'Mind (8)',

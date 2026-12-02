@@ -2,6 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { CheckCircle2 } from 'lucide-react';
 import { TRANSLATIONS } from '../data/galleryData';
 import { InquiryTopic, Language } from '../types/gallery';
+import { PageBanner } from './PageBanner';
 
 interface ContactPageProps {
   lang: Language;
@@ -81,16 +82,7 @@ export const ContactPage: React.FC<ContactPageProps> = ({
 
   return (
     <div>
-      <section className="border-b border-[var(--gallery-rule)] bg-[var(--gallery-surface-alt)] py-12 lg:py-14">
-        <div className="mx-auto max-w-[1180px] px-5 sm:px-8">
-          <h1 className="mb-2.5 font-serif-display text-4xl text-[var(--gallery-ink)] sm:text-5xl">
-            {t.navContact}
-          </h1>
-          <p className="max-w-[640px] text-[15px] text-[var(--gallery-muted)]">
-            {t.conLead}
-          </p>
-        </div>
-      </section>
+      <PageBanner title={t.navContact} lead={t.conLead} />
 
       <section className="border-b border-[var(--gallery-rule)] bg-[var(--gallery-surface)] py-14 lg:py-20">
         <div className="mx-auto grid max-w-[1180px] grid-cols-1 items-start gap-12 px-5 sm:px-8 lg:grid-cols-[0.85fr_1.15fr] lg:gap-14">

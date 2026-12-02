@@ -2,6 +2,7 @@ import React from 'react';
 import { ARTWORKS, TRANSLATIONS } from '../data/galleryData';
 import { Artwork, CategoryFilter, Language } from '../types/gallery';
 import { ArtworkCard } from './ArtworkCard';
+import { PageBanner } from './PageBanner';
 
 interface GalleryPageProps {
   lang: Language;
@@ -34,16 +35,7 @@ export const GalleryPage: React.FC<GalleryPageProps> = ({
 
   return (
     <div>
-      <section className="border-b border-[var(--gallery-rule)] bg-[var(--gallery-surface-alt)] py-12 lg:py-14">
-        <div className="mx-auto max-w-[1180px] px-5 sm:px-8">
-          <h1 className="mb-2.5 font-serif-display text-4xl text-[var(--gallery-ink)] sm:text-5xl">
-            {t.navGallery}
-          </h1>
-          <p className="max-w-[640px] text-[15px] text-[var(--gallery-muted)]">
-            {t.galLead}
-          </p>
-        </div>
-      </section>
+      <PageBanner title={t.navGallery} lead={t.galLead} />
 
       <section className="border-b border-[var(--gallery-rule)] bg-[var(--gallery-surface)] py-12 lg:py-16">
         <div className="mx-auto max-w-[1180px] px-5 sm:px-8">

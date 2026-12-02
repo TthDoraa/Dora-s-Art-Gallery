@@ -1,6 +1,7 @@
 import React from 'react';
 import { ARTWORKS, TEAM_MEMBERS, TRANSLATIONS } from '../data/galleryData';
 import { Artwork, Language, PageId } from '../types/gallery';
+import { PageBanner } from './PageBanner';
 
 interface AboutPageProps {
   lang: Language;
@@ -33,16 +34,7 @@ export const AboutPage: React.FC<AboutPageProps> = ({
 
   return (
     <div>
-      <section className="border-b border-[var(--gallery-rule)] bg-[var(--gallery-surface-alt)] py-12 lg:py-14">
-        <div className="mx-auto max-w-[1180px] px-5 sm:px-8">
-          <h1 className="mb-2.5 font-serif-display text-4xl text-[var(--gallery-ink)] sm:text-5xl">
-            {t.navAbout}
-          </h1>
-          <p className="max-w-[640px] text-[15px] text-[var(--gallery-muted)]">
-            {t.aboutLead}
-          </p>
-        </div>
-      </section>
+      <PageBanner title={t.navAbout} lead={t.aboutLead} />
 
       <section className="border-b border-[var(--gallery-rule)] bg-[var(--gallery-surface)] py-14 lg:py-20">
         <div className="mx-auto grid max-w-[1180px] grid-cols-1 items-start gap-12 px-5 sm:px-8 lg:grid-cols-[1.05fr_0.95fr] lg:gap-14">

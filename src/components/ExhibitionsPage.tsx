@@ -2,6 +2,7 @@ import React from 'react';
 import { ArrowRight } from 'lucide-react';
 import { EXHIBITIONS, TRANSLATIONS } from '../data/galleryData';
 import { ExhibitionItem, Language } from '../types/gallery';
+import { PageBanner } from './PageBanner';
 
 interface ExhibitionsPageProps {
   lang: Language;
@@ -16,16 +17,7 @@ export const ExhibitionsPage: React.FC<ExhibitionsPageProps> = ({
 
   return (
     <div>
-      <section className="border-b border-[var(--gallery-rule)] bg-[var(--gallery-surface-alt)] py-12 lg:py-14">
-        <div className="mx-auto max-w-[1180px] px-5 sm:px-8">
-          <h1 className="mb-2.5 font-serif-display text-4xl text-[var(--gallery-ink)] sm:text-5xl">
-            {t.navExhibitions}
-          </h1>
-          <p className="max-w-[640px] text-[15px] text-[var(--gallery-muted)]">
-            {t.exLead}
-          </p>
-        </div>
-      </section>
+      <PageBanner title={t.navExhibitions} lead={t.exLead} />
 
       <section className="border-b border-[var(--gallery-rule)] bg-[var(--gallery-surface)] py-12 lg:py-16">
         <div className="mx-auto max-w-[1180px] px-5 sm:px-8">
