@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { ArrowRight, ImageOff } from 'lucide-react';
 import { TRANSLATIONS } from '../data/galleryData';
 import { Artwork, Language } from '../types/gallery';
@@ -22,6 +22,10 @@ export const ArtworkCard: React.FC<ArtworkCardProps> = ({
 }) => {
   const [imgError, setImgError] = useState(false);
   const t = TRANSLATIONS[lang];
+
+  useEffect(() => {
+    setImgError(false);
+  }, [artwork.imageSrc]);
 
   return (
     <article

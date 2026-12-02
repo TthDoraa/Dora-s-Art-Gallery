@@ -1,4 +1,12 @@
 import { Artwork, ExhibitionItem, Language, LocalizedText, ServiceItem } from '../types/gallery';
+import imgCsizma from '../assets/artworks/csizma_98e8bed1.jpg';
+import imgHarmas from '../assets/artworks/harmas_cbe4abc9.jpg';
+import imgKanna from '../assets/artworks/kanna_96b0fd22.jpg';
+import imgCsizma2 from '../assets/artworks/csizma2_d04a4bd2.jpg';
+import imgKotli from '../assets/artworks/kotli_aa9d7727.jpg';
+import imgHalas from '../assets/artworks/halas_29d23898.jpg';
+import imgMansAbstract from '../assets/artworks/mans_abstract_57672c78.jpg';
+import imgPortre from '../assets/artworks/portre_72a168c8.jpg';
 
 export const ARTWORKS: Artwork[] = [
   {
@@ -6,7 +14,7 @@ export const ARTWORKS: Artwork[] = [
     accession: 'DAG-2026-01',
     wide: false,
     cat: 'stilllife',
-    imageSrc: '/assets/aistudio/csizma_98e8bed1.jpg',
+    imageSrc: imgCsizma,
     catTxt: { hu: 'Csendélet', en: 'Still Life' },
     title: { hu: 'Fűzős bakancs', en: 'Lace-Up Boots' },
     medium: { hu: 'Pasztell, papír', en: 'Pastel on paper' },
@@ -21,7 +29,7 @@ export const ARTWORKS: Artwork[] = [
     accession: 'DAG-2026-02',
     wide: true,
     cat: 'series',
-    imageSrc: '/assets/aistudio/harmas_cbe4abc9.jpg',
+    imageSrc: imgHarmas,
     catTxt: { hu: 'Sorozat', en: 'Series' },
     title: { hu: 'Háromrészes csendélet-sorozat', en: 'Three-Part Still Life Series' },
     medium: { hu: 'Pasztell, papír (3 db)', en: 'Pastel on paper (3 pcs)' },
@@ -36,7 +44,7 @@ export const ARTWORKS: Artwork[] = [
     accession: 'DAG-2026-03',
     wide: true,
     cat: 'stilllife',
-    imageSrc: '/assets/aistudio/kanna_96b0fd22.jpg',
+    imageSrc: imgKanna,
     catTxt: { hu: 'Csendélet', en: 'Still Life' },
     title: { hu: 'Zöld kanna és tölcsér', en: 'Green Canister & Funnel' },
     medium: { hu: 'Pasztell, papír', en: 'Pastel on paper' },
@@ -51,7 +59,7 @@ export const ARTWORKS: Artwork[] = [
     accession: 'DAG-2026-04',
     wide: false,
     cat: 'stilllife',
-    imageSrc: '/assets/aistudio/csizma2_d04a4bd2.jpg',
+    imageSrc: imgCsizma2,
     catTxt: { hu: 'Csendélet', en: 'Still Life' },
     title: { hu: 'Két csizma', en: 'Two Boots' },
     medium: { hu: 'Pasztell és szén, papír', en: 'Pastel & charcoal on paper' },
@@ -66,7 +74,7 @@ export const ARTWORKS: Artwork[] = [
     accession: 'DAG-2026-05',
     wide: false,
     cat: 'stilllife',
-    imageSrc: '/assets/aistudio/kotli_aa9d7727.jpg',
+    imageSrc: imgKotli,
     catTxt: { hu: 'Csendélet', en: 'Still Life' },
     title: { hu: 'Piros zománclábasok', en: 'Red Enamel Pots' },
     medium: { hu: 'Szárazpasztell, papír', en: 'Soft pastel on paper' },
@@ -81,7 +89,7 @@ export const ARTWORKS: Artwork[] = [
     accession: 'DAG-2026-06',
     wide: false,
     cat: 'figurative',
-    imageSrc: '/assets/aistudio/halas_29d23898.jpg',
+    imageSrc: imgHalas,
     catTxt: { hu: 'Portré', en: 'Portrait' },
     title: { hu: 'Szemüveges portré', en: 'Portrait with Glasses' },
     medium: { hu: 'Olajpasztell, papír', en: 'Oil pastel on paper' },
@@ -96,7 +104,7 @@ export const ARTWORKS: Artwork[] = [
     accession: 'DAG-2026-07',
     wide: false,
     cat: 'figurative',
-    imageSrc: '/assets/aistudio/mans_abstract_57672c78.jpg',
+    imageSrc: imgMansAbstract,
     catTxt: { hu: 'Figurális', en: 'Figurative' },
     title: { hu: 'Várakozás — Két alak', en: 'Waiting — Two Figures' },
     medium: { hu: 'Olajpasztell, papír', en: 'Oil pastel on paper' },
@@ -111,7 +119,7 @@ export const ARTWORKS: Artwork[] = [
     accession: 'DAG-2026-08',
     wide: false,
     cat: 'figurative',
-    imageSrc: '/assets/aistudio/portre_72a168c8.jpg',
+    imageSrc: imgPortre,
     catTxt: { hu: 'Portré', en: 'Portrait' },
     title: { hu: 'Kettős portré', en: 'Double Portrait' },
     medium: { hu: 'Szénrajz, papír', en: 'Charcoal on paper' },

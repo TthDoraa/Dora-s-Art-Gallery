@@ -27,10 +27,44 @@ import {
   ThemeMode,
 } from './types/gallery';
 
+const VALID_PAGES: PageId[] = [
+  'home',
+  'about',
+  'gallery',
+  'exhibitions',
+  'contact',
+  'privacy',
+  'terms',
+];
+
+function getPageFromHash(): PageId {
+  if (typeof window === 'undefined') return 'home';
+  const raw = window.location.hash.replace(/^#/, '') as PageId;
+  return VALID_PAGES.includes(raw) ? raw : 'home';
+}
+
+function getStoredLang(): Language {
+  try {
+    const saved = window.localStorage.getItem('dag-lang');
+    return saved === 'hu' || saved === 'en' ? saved : 'en';
+  } catch {
+    return 'en';
+  }
+}
+
+function getStoredTheme(): ThemeMode {
+  try {
+    const saved = window.localStorage.getItem('dag-theme');
+    return saved === 'dark' || saved === 'light' ? saved : 'light';
+  } catch {
+    return 'light';
+  }
+}
+
 export default function App() {
-  const [lang, setLang] = useState<Language>('en');
-  const [theme, setTheme] = useState<ThemeMode>('light');
-  const [activePage, setActivePage] = useState<PageId>('home');
+  const [lang, setLang] = useState<Language>(getStoredLang);
+  const [theme, setTheme] = useState<ThemeMode>(getStoredTheme);
+  const [activePage, setActivePage] = useState<PageId>(getPageFromHash);
   const [activeFilter, setActiveFilter] = useState<CategoryFilter>('all');
   const [modalArtwork, setModalArtwork] = useState<Artwork | null>(null);
 
@@ -41,15 +75,40 @@ export default function App() {
 
   useEffect(() => {
     document.documentElement.lang = lang;
+    try {
+      window.localStorage.setItem('dag-lang', lang);
+    } catch {
+      // ignore storage errors
+    }
   }, [lang]);
 
   useEffect(() => {
     document.documentElement.classList.toggle('dark', theme === 'dark');
+    try {
+      window.localStorage.setItem('dag-theme', theme);
+    } catch {
+      // ignore storage errors
+    }
   }, [theme]);
+
+  useEffect(() => {
+    const onHashChange = () => {
+      setModalArtwork(null);
+      setActivePage(getPageFromHash());
+    };
+    window.addEventListener('hashchange', onHashChange);
+    return () => window.removeEventListener('hashchange', onHashChange);
+  }, []);
 
   const navigateTo = (page: PageId) => {
     setModalArtwork(null);
     setActivePage(page);
+    if (typeof window !== 'undefined') {
+      const targetHash = page === 'home' ? '' : `#${page}`;
+      if (window.location.hash !== targetHash) {
+        window.history.replaceState(null, '', targetHash || window.location.pathname + window.location.search);
+      }
+    }
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
